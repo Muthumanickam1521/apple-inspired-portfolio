@@ -67,18 +67,23 @@ try {
     assert(firstProjectHref && firstProjectHref.startsWith("/work/"), `Invalid project link: ${firstProjectHref}`);
     await page.locator(".project-link").first().click();
     await page.waitForURL(`**${firstProjectHref}`);
+    await page.locator("article.case-study h1").waitFor({ state: "visible" });
     assert((await page.locator("article.case-study h1").count()) === 1, "Case study missing h1");
     assert((await page.locator(".case-facts dt").count()) >= 3, "Case study missing facts");
+    const nextHref = await page.locator(".next-case").getAttribute("href");
+    assert(nextHref && nextHref.startsWith("/work/"), `Invalid next project link: ${nextHref}`);
     await page.locator(".next-case").click();
-    await page.waitForLoadState("networkidle");
-    assert(page.url().includes("/work/"), `Next project link did not navigate to /work/: ${page.url()}`);
+    await page.waitForURL(`**${nextHref}`);
 
     // Blog index and post navigation
     await page.goto(`${base}/blog`, { waitUntil: "networkidle" });
     const postCount = await page.locator(".entry-row").count();
     assert(postCount >= 1, `Expected blog posts on /blog, found ${postCount}`);
+    const firstPostHref = await page.locator(".entry-row").first().getAttribute("href");
+    assert(firstPostHref && firstPostHref.startsWith("/blog/"), `Invalid blog post link: ${firstPostHref}`);
     await page.locator(".entry-row").first().click();
-    await page.waitForLoadState("networkidle");
+    await page.waitForURL(`**${firstPostHref}`);
+    await page.locator("article.post h1").waitFor({ state: "visible" });
     assert((await page.locator("article.post h1").count()) === 1, "Blog post missing h1");
 
     assert(errors.length === 0, `Runtime console/page errors: ${errors.join(" | ")}`);
