@@ -37,6 +37,15 @@ describe("site header and footer", () => {
     expect(resume.getAttribute("rel")).toContain("noreferrer");
   });
 
+  it("shows the reading progress bar on sub-pages only", () => {
+    render(<SiteHeader content={content} home />);
+    expect(screen.queryByRole("progressbar", { name: "Reading progress" })).toBeNull();
+    cleanup();
+
+    render(<SiteHeader content={content} />);
+    expect(screen.getByRole("progressbar", { name: "Reading progress" })).toBeTruthy();
+  });
+
   it("renders every social link in the footer, opened safely", () => {
     render(<SiteFooter content={content} />);
     for (const social of content.socials) {

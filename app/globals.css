@@ -41,5 +41,7 @@ nav a { font-size:15px; opacity:1; }
 .hero-stats dd { margin:0; font-size:15px; color:var(--ink); }
 .footer-end { display:flex; align-items:center; gap:14px; }
 .footer-end p { margin:0; }
+.reading-progress { position:absolute; left:0; right:0; bottom:-1px; height:2.5px; pointer-events:none; overflow:hidden; background:transparent; }
+.reading-progress-fill { height:100%; width:100%; transform-origin:left center; background:linear-gradient(90deg,var(--blue),color-mix(in srgb,var(--blue) 70%,#5ac8fa)); transition:transform .08s linear; will-change:transform; }
 @media(max-width:720px){ .global-nav { height:56px; }.hero-stats { grid-template-columns:1fr; margin-top:40px; }.hero-stats > div + div { border-left:0; border-top:1px solid var(--line); }.footer-meta .footer-end { order:3; } }
 @media(prefers-reduced-motion:reduce){ *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }

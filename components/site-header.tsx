@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ReadingProgress } from "@/components/reading-progress";
 import { ThemeToggle } from "@/components/theme-toggle";
 import type { Portfolio } from "@/lib/portfolio";
 
@@ -12,7 +13,7 @@ export function SiteHeader({ content, home = false }: { content: Portfolio; home
       <Link href={home ? "#top" : "/"} className="mark" aria-label={`${profile.name} home`}>{profile.name}</Link>
       <nav aria-label="Main navigation">{content.navigation.map((item) => <Link key={item.label} href={`${base}${item.href}`}>{item.label}</Link>)}</nav>
       <div className="nav-actions"><a className="nav-resume" href={profile.resume} target="_blank" rel="noreferrer">Résumé</a></div>
-    </div></header>
+    </div>{!home && <ReadingProgress />}</header>
   );
 }
 
