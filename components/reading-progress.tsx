@@ -20,7 +20,7 @@ export function ReadingProgress() {
       if (!rafId) rafId = window.requestAnimationFrame(update);
     };
 
-    update();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
