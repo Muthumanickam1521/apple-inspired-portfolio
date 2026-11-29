@@ -1,23 +1,21 @@
 # Muthumanickam's portfolio content
-# Edit this file to update copy, links, projects, skills, or timeline entries.
-# NOTE: project names, metrics, employers and dates below are DRAFT placeholders. Replace them with your real work.
+# Migrated from https://portfolio-pearlrubymv.super.site/
 
 profile:
   firstName: Muthu
   name: Muthumanickam
-  role: Data Scientist & ML Engineer
-  location: Based in India
-  intro: I turn messy data into models that ship.
-  # Hero stats row. Replace with your real numbers. Omit value for a text-only item.
+  role: ML Engineer
+  location: Bangalore, Karnataka
+  intro: Teaching machines to think. One model at a time.
   stats:
-    - value: "12"
-      label: models in production
-    - value: "38%"
-      label: lower latency
-    - label: Python · PyTorch · SQL · MLOps
+    - value: "95%"
+      label: faster model building via AutoML
+    - value: "30+"
+      label: scientists using internal ML tools
+    - label: Python · PyTorch · FastAPI · LlamaIndex
   availability: Open to new opportunities
-  email: hello@muthumanickam.com
-  # Put the PDF at public/resume.pdf (replace the placeholder) or change this path.
+  email: pearlrubymv@gmail.com
+  # Replace public/resume.pdf with your latest PDF exported from Google Drive.
   resume: /resume.pdf
 
 navigation:
@@ -33,94 +31,97 @@ navigation:
     href: "#contact"
 
 projects:
-  # Each project's case study is content/work/<slug>.md.
-  # Optional: add an image path when real project imagery is ready.
-  # Example: image: /images/projects/demand-forecasting.jpg
-  - title: Demand Forecasting
-    category: Retail analytics
-    year: "2026"
-    description: A time-series forecasting service that cut planning error by 21% across thousands of SKUs.
-    tags: [Python, LightGBM, Airflow]
+  - title: AutoML for Drug Discovery
+    category: Pharmaceutical ML
+    year: "2025"
+    description: An end-to-end, human-in-the-loop AutoML pipeline used by 30+ scientists that cut model-building time by over 95%.
+    tags: [PyTorch, LightGBM, RDKit, Optuna, FastAPI]
     accent: "#e2e8f0"
     accentDeep: "#7389a6"
-    slug: demand-forecasting
-  - title: Churn Prediction
-    category: Customer analytics
+    slug: automl-drug-discovery
+  - title: RAG QA Assistant
+    category: Generative AI
     year: "2025"
-    description: A gradient-boosted churn model with explainable drivers that lifted retention by 18%.
-    tags: [XGBoost, SHAP, SQL]
+    description: A LlamaIndex and Gemini 2.0 Flash assistant for querying financial documents naturally, cutting response time from 30s to 20s.
+    tags: [LlamaIndex, Gemini 2.0, Pinecone, Streamlit]
     accent: "#dce9df"
     accentDeep: "#6f9678"
-    slug: churn-prediction
-  - title: Realtime Fraud Scoring
-    category: Fintech ML
+    slug: rag-qa-assistant
+  - title: Graph Matching Classifier
+    category: Applied ML
     year: "2024"
-    description: A low-latency scoring API serving fraud decisions in under 15 ms, monitored end to end.
-    tags: [PyTorch, FastAPI, Kubernetes]
+    description: A client-facing mathematical model and automated pipeline classifying sample vs. reference graphs with 95%+ recall and 92%+ specificity.
+    tags: [Python, scikit-learn, SciPy, Pipeline]
     accent: "#e5e2ef"
     accentDeep: "#8c82b2"
-    slug: fraud-scoring
+    slug: graph-matching-classifier
 
 skills:
-  - group: Machine learning
-    items: [Forecasting, Classification, Deep learning, NLP, Experiment design]
-  - group: Data & engineering
-    items: [Python, SQL, Spark, Airflow, FastAPI]
-  - group: MLOps & cloud
-    items: [Docker, Kubernetes, MLflow, CI/CD, AWS]
+  - group: Machine learning & deep learning
+    items: [PyTorch, TensorFlow, scikit-learn, LightGBM, NumPy, Pandas, AutoML, Optuna, RDKit, NLTK]
+  - group: Generative & agentic AI
+    items: [LlamaIndex, LangChain, Hugging Face, Prompt Engineering, Fine-tuning, Pinecone, ChromaDB, CrewAI, Phidata]
+  - group: Engineering & MLOps
+    items: [Python (OOP), FastAPI, AsyncIO, MLflow, AWS (EC2, S3, SageMaker), Docker, Git, Bash, Linux, CI/CD]
 
 about:
-  eyebrow: A little about me
-  title: I care about models that work in production, not only in notebooks.
-  body: I am a data scientist and ML engineer who owns the full path from problem framing and experiments to deployment and monitoring. I like simple baselines, honest evaluation, and systems other people can maintain.
-  note: Currently exploring LLM-powered tools and reliable ML evaluation.
+  eyebrow: About me
+  title: Theoretical soundness meets production-ready ML.
+  body: I'm Muthumanickam, an ML Engineer in Bangalore with a B.Sc. in Physics from SRM University and an M.Sc. in Data Science from VIT Chennai. At Syngene International, I build predictive regression and classification models for drug-related responses—architecting deep neural networks and optimizing high-dimensional feature spaces to improve RMSE by 11% and F1 scores by 9%. I apply linear algebra, optimization theory, and information theory to ship reproducible, scalable ML systems.
+  note: "Favorite concept — Gradient Descent/Ascent Optimization · MBTI: INTJ · High match in Physicist & Data Scientist."
 
 experience:
-  - company: Current company
-    role: Data Scientist & ML Engineer
-    period: 2023 — Present
-    description: Building and deploying machine learning models, from feature pipelines to production APIs and monitoring.
-  - company: Previous company
-    role: Data Scientist
-    period: 2021 — 2023
-    description: Delivered forecasting and classification models and the analytics that helped teams act on them.
+  - company: Syngene International Limited
+    role: Machine Learning Engineer
+    period: Bangalore · Full-time
+    description: Built a parallelized ML pipeline generating 1,800+ features for 1M+ samples (cutting runtime from weeks to hours), developed an AutoML workflow used by 30+ scientists (95%+ faster model building), and shipped a client-facing graph matching model with 95%+ recall and 92%+ specificity.
+  - company: Syngene International Limited (Internship)
+    role: Machine Learning Intern
+    period: Bangalore · Internship
+    description: Curated 30K+ tabular samples into 5K+ reliable records, generated 10K+ features with multiprocessing (+30% training efficiency via variance, ANOVA, RFE, and correlation filtering), built 2 PyTorch/scikit-learn MLP models (94% AUC, 0.35 error), and deployed them via FastAPI on AWS EC2.
 
 education:
-  - institution: Your university
-    degree: B.E. / B.Tech, Computer Science
-    period: 2017 — 2021
+  - institution: Vellore Institute of Technology, Chennai
+    degree: M.Sc. in Data Science — CGPA 8.29/10
+    period: Graduate · Amazon ML Challenge
+  - institution: SRM Institute of Technology, Chennai
+    degree: B.Sc. in Physics — CGPA 8.65/10
+    period: Undergraduate · MATLAB & Python
 
 interests:
-  title: Off the clock
-  intro: Things that keep my perspective fresh.
+  title: Certifications & beyond
+  intro: Continuous learning, foundations, and curiosity.
   items:
-    - name: Open source
-      detail: Reading and contributing to the tools I use.
-      symbol: </>
-    - name: Research papers
-      detail: One new paper a week, at least.
+    - name: DeepLearning.AI
+      detail: Finetuning Large Language Models & Attention in Transformers in PyTorch.
+      symbol: ✦
+    - name: Coursera & Udemy
+      detail: Generative AI with LLMs, CNNs in TensorFlow, and Object Detection with PyTorch.
       symbol: Aa
-    - name: Long runs
-      detail: The best kind of mental reset.
-      symbol: ↗
-    - name: Good films
-      detail: Always building a watchlist.
-      symbol: ◐
+    - name: HackerRank 4-Star
+      detail: 4-Star Python Coder grounded in physics, applied math, and statistical modeling.
+      symbol: </>
+    - name: Favorite concept
+      detail: Gradient Descent — finding optimal parameters one step at a time.
+      symbol: ↘
 
-# Blog posts live in content/blog (one Markdown file each).
 writing:
   eyebrow: Writing
-  title: I write about data science, ML in production, and lessons from shipping models.
-  blogTitle: Notes on data science and machine learning.
-  blogIntro: Practical write-ups on modelling, evaluation, MLOps, and the work around the model.
+  title: Exchanging knowledge for mutual growth—notes on ML, LLMs, and data science.
+  blogTitle: Notes on machine learning, LLMs, and data science.
+  blogIntro: Articles from my Medium blog and portfolio on RAG assistants, ensemble learning, neural networks, and end-to-end ML workflows.
 
 socials:
   - label: LinkedIn
-    url: "https://www.linkedin.com"
+    url: "https://www.linkedin.com/in/muthumanickamv/"
   - label: GitHub
-    url: "https://github.com"
-  - label: Kaggle
-    url: "https://www.kaggle.com"
+    url: "https://github.com/Muthumanickam1521"
+  - label: Medium
+    url: "https://medium.com/@pearlrubymv"
+  - label: Carrd
+    url: "https://pearlrubymv.carrd.co/"
+  - label: CareerExplorer
+    url: "https://www.careerexplorer.com/assessments/02edae5c-c1d8-4bab-a893-fdf95aa98708/results/?share=8a018321-1d23-4b0a-b451-c6bbb930c4c4"
 
 footer:
   credit: Design inspired by Apple’s community resources.
