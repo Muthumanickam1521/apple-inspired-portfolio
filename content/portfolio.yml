@@ -4,16 +4,17 @@
 profile:
   firstName: Muthu
   name: Muthumanickam
-  role: ML Engineer
+  role: Data, ML & AI Engineer
   location: Bangalore, Karnataka
-  intro: Teaching machines to think. One model at a time.
+  intro: 3 years shipping production ML, AutoML, and LLM systems.
   stats:
+    - value: "3 yrs"
+      label: Data, ML & AI engineering
     - value: "95%"
       label: faster model building via AutoML
     - value: "30+"
       label: scientists using internal ML tools
-    - label: Python · PyTorch · FastAPI · LlamaIndex
-  availability: Open to new opportunities
+  availability: Open to Data, ML & AI roles
   email: pearlrubymv@gmail.com
   # Replace public/resume.pdf with your latest PDF exported from Google Drive.
   resume: /resume.pdf
@@ -65,10 +66,10 @@ skills:
     items: [Python (OOP), FastAPI, AsyncIO, MLflow, AWS (EC2, S3, SageMaker), Docker, Git, Bash, Linux, CI/CD]
 
 about:
-  eyebrow: About me
-  title: Theoretical soundness meets production-ready ML.
-  body: I'm Muthumanickam, an ML Engineer in Bangalore with a B.Sc. in Physics from SRM University and an M.Sc. in Data Science from VIT Chennai. At Syngene International, I build predictive regression and classification models for drug-related responses—architecting deep neural networks and optimizing high-dimensional feature spaces to improve RMSE by 11% and F1 scores by 9%. I apply linear algebra, optimization theory, and information theory to ship reproducible, scalable ML systems.
-  note: "Favorite concept — Gradient Descent/Ascent Optimization · MBTI: INTJ · High match in Physicist & Data Scientist."
+  eyebrow: About
+  title: Simple systems. Rigorous math. Production impact.
+  body: I'm Muthumanickam, a Data, ML & AI Engineer in Bangalore with 3 years of experience turning complex datasets into reliable production models. With a B.Sc. in Physics (SRM) and an M.Sc. in Data Science (VIT Chennai), I build deep neural networks, AutoML platforms, and RAG applications—improving RMSE by 11%, F1 by 9%, and cutting model-building time by 95%+.
+  note: Open to Data, ML & AI roles · Bangalore & Remote.
 
 experience:
   - company: Syngene International Limited
@@ -120,8 +121,6 @@ socials:
     url: "https://medium.com/@pearlrubymv"
   - label: Carrd
     url: "https://pearlrubymv.carrd.co/"
-  - label: CareerExplorer
-    url: "https://www.careerexplorer.com/assessments/02edae5c-c1d8-4bab-a893-fdf95aa98708/results/?share=8a018321-1d23-4b0a-b451-c6bbb930c4c4"
 
 footer:
-  credit: Design inspired by Apple’s community resources.
+  credit: Minimal design inspired by Apple & Google.
