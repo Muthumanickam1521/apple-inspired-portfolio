@@ -1,6 +1,24 @@
 # Muthumanickam's portfolio content
 # Migrated from https://portfolio-pearlrubymv.super.site/
 
+# Quick pre-deployment aesthetic config (common Apple + Google minimal preset)
+# Swap any value below before deploying:
+#   defaultTheme: system | light | dark
+#   fontPreset:   inter | system | editorial
+#   fontScale:    compact | default | large
+#   density:      compact | comfortable | spacious
+#   radius:       sharp | rounded | soft
+#   accent:       "#0071e3" (Apple) | "#1a73e8" (Google) | "#0f9d58" (Emerald)
+#   accentDark:   "#2997ff" (Apple) | "#8ab4f8" (Google) | "#34d399" (Emerald)
+design:
+  defaultTheme: system
+  fontPreset: inter
+  fontScale: default
+  density: comfortable
+  radius: rounded
+  accent: "#0071e3"
+  accentDark: "#2997ff"
+
 profile:
   firstName: Muthu
   name: Muthumanickam

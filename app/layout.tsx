@@ -1,8 +1,9 @@
+import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import { siteUrl } from "@/lib/portfolio";
-import { themeScript } from "@/lib/theme";
+import { getDesign, siteUrl } from "@/lib/portfolio";
+import { getThemeScript } from "@/lib/theme";
 import "./globals.css";
 
 const inter = Inter({
@@ -34,10 +35,22 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const design = getDesign();
+  const designStyle = { "--accent-light": design.accent, "--accent-dark": design.accentDark } as CSSProperties;
+
   return (
-    <html lang="en" className={inter.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={inter.variable}
+      data-font-preset={design.fontPreset}
+      data-font-scale={design.fontScale}
+      data-density={design.density}
+      data-radius={design.radius}
+      style={designStyle}
+      suppressHydrationWarning
+    >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script dangerouslySetInnerHTML={{ __html: getThemeScript(design.defaultTheme) }} />
       </head>
       <body>
         {children}

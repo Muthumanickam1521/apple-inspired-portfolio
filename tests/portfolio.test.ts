@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getPortfolio } from "@/lib/portfolio";
+import { getDesign, getPortfolio } from "@/lib/portfolio";
 
 const content = getPortfolio();
 
@@ -45,5 +45,16 @@ describe("content/portfolio.yml", () => {
     for (const social of content.socials) {
       expect(social.url, social.label).toMatch(/^https:\/\//);
     }
+  });
+
+  it("has a valid pre-deployment design preset", () => {
+    const design = getDesign();
+    expect(["system", "light", "dark"]).toContain(design.defaultTheme);
+    expect(["inter", "system", "editorial"]).toContain(design.fontPreset);
+    expect(["compact", "default", "large"]).toContain(design.fontScale);
+    expect(["compact", "comfortable", "spacious"]).toContain(design.density);
+    expect(["sharp", "rounded", "soft"]).toContain(design.radius);
+    expect(design.accent).toMatch(/^#[0-9a-f]{3,8}$/i);
+    expect(design.accentDark).toMatch(/^#[0-9a-f]{3,8}$/i);
   });
 });
