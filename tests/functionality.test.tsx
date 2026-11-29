@@ -1,0 +1,161 @@
+// @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { cleanup, render, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import Home from "@/app/page";
+import BlogIndex from "@/app/blog/page";
+import BlogPost, { generateMetadata as blogMetadata, generateStaticParams as blogStaticParams } from "@/app/blog/[slug]/page";
+import CaseStudyPage, { generateMetadata as caseMetadata, generateStaticParams as caseStaticParams } from "@/app/work/[slug]/page";
+import { Reveal } from "@/components/reveal";
+import { getCaseStudies } from "@/lib/case-studies";
+import { getPortfolio } from "@/lib/portfolio";
+import { getPosts } from "@/lib/writing";
+
+class MockIntersectionObserver implements IntersectionObserver {
+  readonly root: Element | Document | null = null;
+  readonly rootMargin = "";
+  readonly thresholds: ReadonlyArray<number> = [];
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+}
+
+function stubBrowserAPIs(reducedMotion = false) {
+  vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+  vi.stubGlobal("matchMedia", (query: string) => ({
+    matches: reducedMotion && query === "(prefers-reduced-motion: reduce)",
+    media: query,
+    onchange: null,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+    addListener: () => {},
+    removeListener: () => {},
+    dispatchEvent: () => false,
+  }));
+}
+
+describe("homepage functionality", () => {
+  beforeEach(() => stubBrowserAPIs(false));
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("renders all core sections, migrated projects, experience, education, and links", () => {
+    const content = getPortfolio();
+    const { container } = render(<Home />);
+
+    // Required in-page section anchors
+    for (const id of ["top", "work", "about", "experience", "writing", "contact"]) {
+      expect(container.querySelector(`#${id}`), `section #${id}`).toBeTruthy();
+    }
+
+    // Hero content & contact CTA
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(content.profile.role);
+    expect(container.textContent).toContain(content.profile.intro);
+    const mailLinks = container.querySelectorAll(`a[href="mailto:${content.profile.email}"]`);
+    expect(mailLinks.length).toBeGreaterThanOrEqual(2);
+
+    // Every project tile links to its case study page
+    for (const project of content.projects) {
+      const link = container.querySelector(`a[href="/work/${project.slug}"]`);
+      expect(link, `project link /work/${project.slug}`).toBeTruthy();
+      expect(link?.textContent).toContain(project.title);
+    }
+
+    // Experience & education entries are rendered
+    for (const exp of content.experience) {
+      expect(container.textContent).toContain(exp.company);
+      expect(container.textContent).toContain(exp.role);
+    }
+    for (const edu of content.education) {
+      expect(container.textContent).toContain(edu.institution);
+    }
+
+    // Writing section links to /blog and up to 3 latest posts
+    expect(container.querySelector('a[href="/blog"]')).toBeTruthy();
+    for (const post of getPosts().slice(0, 3)) {
+      expect(container.querySelector(`a[href="/blog/${post.slug}"]`)).toBeTruthy();
+    }
+  });
+});
+
+describe("case study and blog routes", () => {
+  beforeEach(() => stubBrowserAPIs(false));
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("generates static params and renders every case study page", async () => {
+    const studies = getCaseStudies();
+    expect(caseStaticParams()).toEqual(studies.map((s) => ({ slug: s.slug })));
+
+    for (const study of studies) {
+      const meta = await caseMetadata({ params: Promise.resolve({ slug: study.slug }) });
+      expect(meta.title).toBe(study.project.title);
+
+      const { container } = render(await CaseStudyPage({ params: Promise.resolve({ slug: study.slug }) }));
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(study.project.title);
+      expect(container.querySelector('a[href="/#work"]')).toBeTruthy();
+      cleanup();
+    }
+  });
+
+  it("renders the blog index and every blog post page", async () => {
+    const posts = getPosts();
+    expect(blogStaticParams()).toEqual(posts.map((p) => ({ slug: p.slug })));
+
+    const { container: indexContainer } = render(<BlogIndex />);
+    for (const post of posts) {
+      expect(indexContainer.querySelector(`a[href="/blog/${post.slug}"]`)).toBeTruthy();
+    }
+    cleanup();
+
+    for (const post of posts) {
+      const meta = await blogMetadata({ params: Promise.resolve({ slug: post.slug }) });
+      expect(meta.title).toBe(post.title);
+
+      const { container } = render(await BlogPost({ params: Promise.resolve({ slug: post.slug }) }));
+      expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(post.title);
+      expect(container.querySelector('a[href="/blog"]')).toBeTruthy();
+      cleanup();
+    }
+  });
+});
+
+describe("responsive design, smoothness, and zoom accessibility", () => {
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("Reveal renders children immediately when prefers-reduced-motion is enabled", () => {
+    stubBrowserAPIs(true);
+    render(
+      <Reveal>
+        <p>Smooth section content</p>
+      </Reveal>,
+    );
+    expect(screen.getByText("Smooth section content")).toBeTruthy();
+  });
+
+  it("does not disable browser or pinch zoom in layout viewport config", () => {
+    const layout = readFileSync(join(process.cwd(), "app", "layout.tsx"), "utf8");
+    expect(layout).toContain('width: "device-width"');
+    expect(layout).not.toMatch(/userScalable\s*:\s*false/);
+    expect(layout).not.toMatch(/maximumScale\s*:\s*1\b/);
+  });
+
+  it("defines responsive breakpoints and smooth scroll rules in globals.css", () => {
+    const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+    expect(css).toContain("@media(max-width:1000px)");
+    expect(css).toContain("@media(max-width:860px)");
+    expect(css).toContain("@media(max-width:720px)");
+    expect(css).toContain("scroll-padding-top");
+  });
+});

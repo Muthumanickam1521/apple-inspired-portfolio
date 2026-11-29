@@ -32,7 +32,7 @@ jobs:
         run: npm run typecheck
 
   test:
-    name: Unit tests (Node ${{ matrix.node }})
+    name: Unit & functionality tests (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -46,7 +46,7 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
-      - name: Unit tests (Vitest)
+      - name: Unit & functionality tests (Vitest)
         run: npm test
 
   build:
@@ -66,8 +66,36 @@ jobs:
       - name: Start server and smoke test
         run: |
           npm start &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
           npx --yes wait-on@8 http://localhost:3000 --timeout 60000
           npm run smoke
+
+  e2e:
+    name: Browser E2E (functionality, responsive, smoothness & zoom)
+    needs: [quality, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Production build
+        run: npm run build
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+      - name: Run browser E2E suite
+        run: |
+          npm start &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID 2>/dev/null || true" EXIT
+          npx --yes wait-on@8 http://localhost:3000 --timeout 60000
+          npm run test:e2e
 
   audit:
     name: Dependency audit
