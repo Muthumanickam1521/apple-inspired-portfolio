@@ -162,11 +162,11 @@ describe("responsive design, smoothness, and zoom accessibility", () => {
     expect(css).toContain("scroll-padding-top");
   });
 
-  it("styles a thin blue theme-aware scrollbar in globals.css", () => {
+  it("styles a thin theme-aware neutral gray scrollbar in globals.css", () => {
     const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
     expect(css).toContain("scrollbar-width:thin");
     expect(css).toContain("::-webkit-scrollbar-thumb");
-    expect(css).toMatch(/scrollbar-color:.*var\(--blue\)/);
+    expect(css).toContain("scrollbar-color:var(--line) transparent");
   });
 });
 
