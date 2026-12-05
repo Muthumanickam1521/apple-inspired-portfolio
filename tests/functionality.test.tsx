@@ -161,6 +161,13 @@ describe("responsive design, smoothness, and zoom accessibility", () => {
     expect(css).toContain("@media(max-width:720px)");
     expect(css).toContain("scroll-padding-top");
   });
+
+  it("styles a thin blue theme-aware scrollbar in globals.css", () => {
+    const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+    expect(css).toContain("scrollbar-width:thin");
+    expect(css).toContain("::-webkit-scrollbar-thumb");
+    expect(css).toMatch(/scrollbar-color:.*var\(--blue\)/);
+  });
 });
 
 describe("production routes: robots, sitemap, and 404", () => {
