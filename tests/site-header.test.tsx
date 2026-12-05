@@ -37,7 +37,7 @@ describe("site header and footer", () => {
     }
   });
 
-  it("highlights the active section on scroll on the homepage", () => {
+  it("highlights the active section on scroll on the homepage", async () => {
     const sections = [
       { id: "work", top: 500 },
       { id: "about", top: 1400 },
@@ -57,29 +57,30 @@ describe("site header and footer", () => {
     Object.defineProperty(document.documentElement, "scrollHeight", { value: 5000, configurable: true });
     Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
     vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
-      cb(0);
+      queueMicrotask(() => cb(0));
       return 1;
     });
 
     try {
       render(<SiteHeader content={content} home />);
+      await act(async () => {});
       expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBeNull();
 
-      act(() => {
+      await act(async () => {
         window.scrollY = 450;
         fireEvent.scroll(window);
       });
       expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBe("location");
       expect(screen.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBeNull();
 
-      act(() => {
+      await act(async () => {
         window.scrollY = 1300;
         fireEvent.scroll(window);
       });
       expect(screen.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("location");
       expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBeNull();
 
-      act(() => {
+      await act(async () => {
         window.scrollY = 4200;
         fireEvent.scroll(window);
       });
