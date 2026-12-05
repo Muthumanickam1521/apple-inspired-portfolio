@@ -204,6 +204,43 @@ try {
     await context.close();
   });
 
+  await runTest("navigation: active section highlights on scroll and sub-routes with bold-only style", async () => {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const page = await context.newPage();
+
+    await page.goto(base, { waitUntil: "networkidle" });
+    assert((await page.locator("nav a.is-active").count()) === 0, "Expected no active nav link at top of homepage");
+
+    await page.evaluate(() => document.getElementById("about").scrollIntoView());
+    await page.waitForTimeout(400);
+
+    const activeState = await page.evaluate(() => {
+      const el = document.querySelector("nav a.is-active");
+      if (!el) return null;
+      const style = getComputedStyle(el);
+      return {
+        text: el.textContent?.trim(),
+        ariaCurrent: el.getAttribute("aria-current"),
+        fontWeight: Number.parseInt(style.fontWeight, 10),
+        backgroundColor: style.backgroundColor,
+      };
+    });
+
+    assert(activeState && activeState.text === "About", `Expected active nav link to be "About", got ${activeState?.text}`);
+    assert(activeState.ariaCurrent === "location", `Expected aria-current="location", got ${activeState.ariaCurrent}`);
+    assert(activeState.fontWeight >= 600, `Expected bold fontWeight >= 600, got ${activeState.fontWeight}`);
+    assert(
+      activeState.backgroundColor === "transparent" || activeState.backgroundColor === "rgba(0, 0, 0, 0)",
+      `Expected transparent background on active nav link, got ${activeState.backgroundColor}`,
+    );
+
+    await page.goto(`${base}/blog`, { waitUntil: "networkidle" });
+    const blogActive = await page.locator("nav a.is-active").textContent();
+    assert(blogActive?.trim() === "Writing", `Expected active nav link on /blog to be "Writing", got ${blogActive}`);
+
+    await context.close();
+  });
+
   // 4. Zoom-In View (125%, 150%, 200% browser zoom + 400% WCAG reflow)
   const zoomLevels = [
     { label: "125% zoom", zoom: 1.25, width: 1280, height: 800, scale: 1.25 },

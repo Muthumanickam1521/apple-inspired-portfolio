@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
@@ -98,6 +100,12 @@ describe("site header and footer", () => {
     render(<SiteHeader content={content} />);
     expect(screen.getByRole("link", { name: "Writing" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBeNull();
+  });
+
+  it("keeps active nav styling minimal and bold-only without box or dot", () => {
+    const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+    expect(css).toContain("nav a.is-active { color:var(--ink); font-weight:600; }");
+    expect(css).not.toMatch(/nav a\.is-active::before/);
   });
 
   it("exposes accessible landmarks and the résumé link", () => {
