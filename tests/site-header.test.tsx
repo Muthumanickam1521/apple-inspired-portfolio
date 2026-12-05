@@ -109,6 +109,14 @@ describe("site header and footer", () => {
     expect(css).not.toMatch(/nav a\.is-active::before/);
   });
 
+  it("centers nav links while anchoring brand left and résumé right", () => {
+    const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+    expect(css).toContain("grid-template-columns:1fr auto 1fr");
+    expect(css).toContain("justify-self:start");
+    expect(css).toContain("justify-self:center");
+    expect(css).toContain("justify-self:end");
+  });
+
   it("exposes accessible landmarks and the résumé link", () => {
     render(<SiteHeader content={content} home />);
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeTruthy();

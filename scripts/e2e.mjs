@@ -211,6 +211,25 @@ try {
     await page.goto(base, { waitUntil: "networkidle" });
     assert((await page.locator("nav a.is-active").count()) === 0, "Expected no active nav link at top of homepage");
 
+    const layout = await page.evaluate(() => {
+      const header = document.querySelector(".nav-inner")?.getBoundingClientRect();
+      const mark = document.querySelector(".mark")?.getBoundingClientRect();
+      const nav = document.querySelector("nav")?.getBoundingClientRect();
+      const actions = document.querySelector(".nav-actions")?.getBoundingClientRect();
+      if (!header || !mark || !nav || !actions) return null;
+      return {
+        headerMid: header.left + header.width / 2,
+        navMid: nav.left + nav.width / 2,
+        markMid: mark.left + mark.width / 2,
+        actionsMid: actions.left + actions.width / 2,
+        headerWidth: header.width,
+      };
+    });
+    assert(layout, "Header layout elements missing");
+    assert(layout.markMid < layout.headerWidth / 3, `Expected brand logo on left, got mid=${layout.markMid}`);
+    assert(layout.actionsMid > (layout.headerWidth * 2) / 3, `Expected résumé on right, got mid=${layout.actionsMid}`);
+    assert(Math.abs(layout.navMid - layout.headerMid) <= 12, `Expected nav centered (navMid=${layout.navMid}, headerMid=${layout.headerMid})`);
+
     await page.evaluate(() => document.getElementById("about").scrollIntoView());
     await page.waitForTimeout(400);
 
