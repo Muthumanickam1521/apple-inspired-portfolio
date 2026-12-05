@@ -1,13 +1,19 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getPortfolio } from "@/lib/portfolio";
+
+let mockPathname = "/";
+vi.mock("next/navigation", () => ({
+  usePathname: () => mockPathname,
+}));
 
 const content = getPortfolio();
 
 describe("site header and footer", () => {
   beforeEach(() => {
+    mockPathname = "/";
     vi.stubGlobal("matchMedia", () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }));
   });
   afterEach(() => {
@@ -27,6 +33,71 @@ describe("site header and footer", () => {
     for (const item of content.navigation) {
       expect(screen.getByRole("link", { name: item.label }).getAttribute("href")).toBe(`/${item.href}`);
     }
+  });
+
+  it("highlights the active section on scroll on the homepage", () => {
+    const sections = [
+      { id: "work", top: 500 },
+      { id: "about", top: 1400 },
+      { id: "experience", top: 2300 },
+      { id: "writing", top: 3200 },
+      { id: "contact", top: 4100 },
+    ];
+    const created = sections.map(({ id, top }) => {
+      const el = document.createElement("section");
+      el.id = id;
+      el.getBoundingClientRect = () => ({ top: top - window.scrollY } as DOMRect);
+      document.body.appendChild(el);
+      return el;
+    });
+
+    Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
+    Object.defineProperty(document.documentElement, "scrollHeight", { value: 5000, configurable: true });
+    Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
+    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
+      cb(0);
+      return 1;
+    });
+
+    try {
+      render(<SiteHeader content={content} home />);
+      expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBeNull();
+
+      act(() => {
+        window.scrollY = 450;
+        fireEvent.scroll(window);
+      });
+      expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBe("location");
+      expect(screen.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBeNull();
+
+      act(() => {
+        window.scrollY = 1300;
+        fireEvent.scroll(window);
+      });
+      expect(screen.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("location");
+      expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBeNull();
+
+      act(() => {
+        window.scrollY = 4200;
+        fireEvent.scroll(window);
+      });
+      expect(screen.getByRole("link", { name: "Contact" }).getAttribute("aria-current")).toBe("location");
+    } finally {
+      for (const el of created) el.remove();
+    }
+  });
+
+  it("highlights Work on case study routes and Writing on blog routes", () => {
+    mockPathname = "/work/automl-drug-discovery";
+    render(<SiteHeader content={content} />);
+    expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Writing" }).getAttribute("aria-current")).toBeNull();
+    cleanup();
+
+    mockPathname = "/blog/demystifying-ensemble-learning";
+    render(<SiteHeader content={content} />);
+    expect(screen.getByRole("link", { name: "Writing" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBeNull();
   });
 
   it("exposes accessible landmarks and the résumé link", () => {

@@ -14,6 +14,8 @@ const checks = [
   { path: "/", status: 200, contains: "<h1" },
   { path: "/blog", status: 200, contains: "<html" },
   { path: "/resume.pdf", status: 200, type: "application/pdf" },
+  { path: "/robots.txt", status: 200, contains: "Sitemap:" },
+  { path: "/sitemap.xml", status: 200, contains: "<urlset" },
   { path: "/opengraph-image", status: 200, type: "image/png" },
   { path: "/blog/opengraph-image", status: 200, type: "image/png" },
   ...portfolio.projects.map((project) => ({

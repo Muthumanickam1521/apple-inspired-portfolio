@@ -6,6 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
 import BlogIndex from "@/app/blog/page";
 import BlogPost, { generateMetadata as blogMetadata, generateStaticParams as blogStaticParams } from "@/app/blog/[slug]/page";
+import NotFound from "@/app/not-found";
+import robots from "@/app/robots";
+import sitemap from "@/app/sitemap";
 import CaseStudyPage, { generateMetadata as caseMetadata, generateStaticParams as caseStaticParams } from "@/app/work/[slug]/page";
 import { Reveal } from "@/components/reveal";
 import { getCaseStudies } from "@/lib/case-studies";
@@ -157,5 +160,34 @@ describe("responsive design, smoothness, and zoom accessibility", () => {
     expect(css).toContain("@media(max-width:860px)");
     expect(css).toContain("@media(max-width:720px)");
     expect(css).toContain("scroll-padding-top");
+  });
+});
+
+describe("production routes: robots, sitemap, and 404", () => {
+  beforeEach(() => stubBrowserAPIs(false));
+  afterEach(() => {
+    cleanup();
+    vi.unstubAllGlobals();
+  });
+
+  it("exposes robots.txt and sitemap.xml covering all work and blog routes", () => {
+    const robotsConfig = robots();
+    expect(robotsConfig.sitemap).toMatch(/\/sitemap\.xml$/);
+
+    const entries = sitemap();
+    const urls = entries.map((e) => e.url);
+    expect(urls.some((u) => u.endsWith("/blog"))).toBe(true);
+    for (const project of getPortfolio().projects) {
+      expect(urls.some((u) => u.endsWith(`/work/${project.slug}`))).toBe(true);
+    }
+    for (const post of getPosts()) {
+      expect(urls.some((u) => u.endsWith(`/blog/${post.slug}`))).toBe(true);
+    }
+  });
+
+  it("renders branded 404 page with a link back home", () => {
+    const { container } = render(<NotFound />);
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("Page not found");
+    expect(container.querySelector('a[href="/"]')).toBeTruthy();
   });
 });

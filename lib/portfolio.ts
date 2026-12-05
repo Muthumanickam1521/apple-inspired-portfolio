@@ -39,9 +39,14 @@ export type Portfolio = {
 
 export const siteUrl = "https://www.muthumanickam.tech";
 
+let cachedPortfolio: Portfolio | null = null;
+
 export function getPortfolio(): Portfolio {
+  if (process.env.NODE_ENV === "production" && cachedPortfolio) return cachedPortfolio;
   const source = readFileSync(join(process.cwd(), "content", "portfolio.yml"), "utf8");
-  return parse(source) as Portfolio;
+  const parsed = parse(source) as Portfolio;
+  if (process.env.NODE_ENV === "production") cachedPortfolio = parsed;
+  return parsed;
 }
 
 export function getDesign(): DesignConfig {

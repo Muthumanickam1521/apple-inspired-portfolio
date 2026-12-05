@@ -9,9 +9,16 @@ export type Post = { slug: string; title: string; date: string; summary: string;
 
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
-export function readEntries(folder: string) {
+type RawEntry = { slug: string; data: Record<string, unknown>; date: string; html: string };
+const entryCache = new Map<string, RawEntry[]>();
+
+export function readEntries(folder: string): RawEntry[] {
+  if (process.env.NODE_ENV === "production") {
+    const cached = entryCache.get(folder);
+    if (cached) return cached;
+  }
   const dir = join(process.cwd(), "content", folder);
-  return readdirSync(dir)
+  const entries = readdirSync(dir)
     .filter((file) => file.endsWith(".md"))
     .map((file) => {
       const source = readFileSync(join(dir, file), "utf8");
@@ -22,6 +29,8 @@ export function readEntries(folder: string) {
       return { slug: file.replace(/\.md$/, ""), data, date, html: marked.parse(match[2], { async: false }) };
     })
     .sort((a, b) => b.date.localeCompare(a.date));
+  if (process.env.NODE_ENV === "production") entryCache.set(folder, entries);
+  return entries;
 }
 
 export function getPosts(): Post[] {
