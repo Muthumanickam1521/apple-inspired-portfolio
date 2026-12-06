@@ -142,11 +142,7 @@ export function RagChat({ content }: { content: Portfolio }) {
           <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>×</span>
         ) : (
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M5 17.5L4 21l3.5-1H17a4 4 0 0 0 4-4V8a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v6.5a3 3 0 0 0 2 3z" />
-            <path d="M9.5 13.5L12 9.5l2.5 4" />
-            <circle cx="12" cy="9.5" r="1" fill="currentColor" stroke="none" />
-            <circle cx="9.5" cy="13.5" r="1" fill="currentColor" stroke="none" />
-            <circle cx="14.5" cy="13.5" r="1" fill="currentColor" stroke="none" />
+            <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
           </svg>
         )}
       </button>

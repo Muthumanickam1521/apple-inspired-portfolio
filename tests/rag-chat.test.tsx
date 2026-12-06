@@ -49,11 +49,10 @@ describe("rag chatbot launcher", () => {
     expect(screen.queryByRole("dialog", { name: "Portfolio assistant" })).toBeNull();
   });
 
-  it("matches the 40x40px circular launcher footprint and full-page blur backdrop in globals.css", () => {
+  it("matches the 40x40px circular outer-ring launcher and full-page blur backdrop in globals.css", () => {
     const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
     expect(css).toMatch(/\.rag-backdrop\s*\{[^}]*position:fixed;\s*inset:0;[^}]*backdrop-filter:blur\(18px\)/);
-    expect(css).toMatch(/\.rag-fab\s*\{[^}]*width:40px;\s*height:40px;\s*border-radius:999px/);
-    expect(css).toMatch(/\.rag-fab::before\s*\{[^}]*filter:blur\(/);
-    expect(css).toMatch(/\.rag-fab:hover\s*\{[^}]*backdrop-filter:blur\(/);
+    expect(css).toMatch(/\.rag-fab\s*\{[^}]*width:40px;\s*height:40px;\s*border-radius:999px;\s*border:2px solid var\(--ink\)/);
+    expect(css).not.toMatch(/\.rag-fab::before/);
   });
 });
