@@ -1,0 +1,141 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { Portfolio } from "@/lib/portfolio";
+
+type Message = { id: number; role: "user" | "assistant"; text: string };
+
+const starterPrompts = ["Top projects", "Tech stack", "Experience & contact"];
+
+function answerQuery(raw: string, content: Portfolio): string {
+  const q = raw.toLowerCase();
+
+  if (/(project|work|automl|rag|graph|case)/.test(q)) {
+    return content.projects
+      .map((p) => `${p.title} (${p.year}): ${p.description} [${p.tags.join(", ")}]`)
+      .join("\n\n");
+  }
+
+  if (/(skill|stack|tech|python|pytorch|llm|mlops|tool)/.test(q)) {
+    return content.skills.map((s) => `${s.group}: ${s.items.join(", ")}`).join("\n\n");
+  }
+
+  if (/(experience|syngene|intern|career|history|background)/.test(q)) {
+    return content.experience
+      .map((e) => `${e.role} at ${e.company} (${e.period}) — ${e.description}`)
+      .join("\n\n");
+  }
+
+  if (/(education|degree|vit|srm|college|university|cgpa)/.test(q)) {
+    return content.education.map((e) => `${e.degree} — ${e.institution} (${e.period})`).join("\n");
+  }
+
+  if (/(contact|email|resume|hire|role|location|available|availability)/.test(q)) {
+    return `${content.profile.availability} (${content.profile.location}). Reach out at ${content.profile.email}.`;
+  }
+
+  return `${content.profile.name} — ${content.profile.role}. ${content.profile.intro} Ask about projects, tech stack, experience, education, or contact (${content.profile.email}).`;
+}
+
+export function RagChat({ content }: { content: Portfolio }) {
+  const [open, setOpen] = useState(false);
+  const [input, setInput] = useState("");
+  const [messages, setMessages] = useState<Message[]>([
+    {
+      id: 0,
+      role: "assistant",
+      text: `Hi! Ask me anything about ${content.profile.name}'s projects, ML stack, or experience.`,
+    },
+  ]);
+  const nextId = useRef(1);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    inputRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  function send(text: string) {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    const userMsg: Message = { id: nextId.current++, role: "user", text: trimmed };
+    const botMsg: Message = { id: nextId.current++, role: "assistant", text: answerQuery(trimmed, content) };
+    setMessages((prev) => [...prev, userMsg, botMsg]);
+    setInput("");
+  }
+
+  return (
+    <>
+      {open && (
+        <section id="rag-chat-panel" className="rag-panel" role="dialog" aria-label="Portfolio assistant">
+          <div className="rag-head">
+            <div>
+              <strong>Ask about {content.profile.firstName}</strong>
+              <span>Portfolio RAG</span>
+            </div>
+            <button type="button" className="rag-close" onClick={() => setOpen(false)} aria-label="Close assistant">
+              ×
+            </button>
+          </div>
+
+          <div className="rag-messages">
+            {messages.map((m) => (
+              <p key={m.id} className={`rag-msg ${m.role}`}>
+                {m.text}
+              </p>
+            ))}
+          </div>
+
+          <div className="rag-chips">
+            {starterPrompts.map((prompt) => (
+              <button key={prompt} type="button" onClick={() => send(prompt)}>
+                {prompt}
+              </button>
+            ))}
+          </div>
+
+          <form
+            className="rag-form"
+            onSubmit={(e) => {
+              e.preventDefault();
+              send(input);
+            }}
+          >
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="Ask about projects, skills..."
+              aria-label="Ask a question"
+            />
+            <button type="submit">Send</button>
+          </form>
+        </section>
+      )}
+
+      <button
+        type="button"
+        className="rag-fab"
+        aria-label={open ? "Close portfolio assistant" : "Open portfolio assistant"}
+        aria-expanded={open}
+        aria-controls="rag-chat-panel"
+        onClick={() => setOpen((v) => !v)}
+      >
+        {open ? (
+          <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>×</span>
+        ) : (
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
+            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+          </svg>
+        )}
+      </button>
+    </>
+  );
+}

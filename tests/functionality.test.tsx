@@ -63,11 +63,14 @@ describe("homepage functionality", () => {
     const mailLinks = container.querySelectorAll(`a[href="mailto:${content.profile.email}"]`);
     expect(mailLinks.length).toBeGreaterThanOrEqual(2);
 
-    // Every project tile links to its case study page
+    // Every project tile links to its case study page and shows tech-stack tags
     for (const project of content.projects) {
       const link = container.querySelector(`a[href="/work/${project.slug}"]`);
       expect(link, `project link /work/${project.slug}`).toBeTruthy();
       expect(link?.textContent).toContain(project.title);
+      if (project.tags.length > 0) {
+        expect(link?.textContent).toContain(project.tags[0]);
+      }
     }
 
     // Experience & education entries are rendered
