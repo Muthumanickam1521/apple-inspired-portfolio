@@ -13,14 +13,24 @@ describe("rag chatbot launcher", () => {
     cleanup();
   });
 
-  it("opens on click, closes on Escape, and answers grounded portfolio queries", () => {
-    render(<RagChat content={content} />);
+  it("opens on click, blurs background on hover/open, closes on backdrop or Escape, and answers grounded portfolio queries", () => {
+    const { container } = render(<RagChat content={content} />);
 
     const fab = screen.getByRole("button", { name: "Open portfolio assistant" });
+    const backdrop = container.querySelector(".rag-backdrop") as HTMLElement;
+    expect(backdrop).toBeTruthy();
+    expect(backdrop.className).not.toContain("is-visible");
     expect(screen.queryByRole("dialog", { name: "Portfolio assistant" })).toBeNull();
+
+    fireEvent.mouseEnter(fab);
+    expect(backdrop.className).toContain("is-visible");
+    fireEvent.mouseLeave(fab);
+    expect(backdrop.className).not.toContain("is-visible");
 
     fireEvent.click(fab);
     expect(screen.getByRole("dialog", { name: "Portfolio assistant" })).toBeTruthy();
+    expect(backdrop.className).toContain("is-visible");
+    expect(backdrop.className).toContain("is-open");
     expect(screen.getByText(/Portfolio RAG · Under building/i)).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Top projects" }));
@@ -32,10 +42,16 @@ describe("rag chatbot launcher", () => {
 
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog", { name: "Portfolio assistant" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Open portfolio assistant" }));
+    expect(screen.getByRole("dialog", { name: "Portfolio assistant" })).toBeTruthy();
+    fireEvent.click(backdrop);
+    expect(screen.queryByRole("dialog", { name: "Portfolio assistant" })).toBeNull();
   });
 
-  it("matches the 40x40px circular launcher footprint and hover blur in globals.css", () => {
+  it("matches the 40x40px circular launcher footprint and full-page blur backdrop in globals.css", () => {
     const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+    expect(css).toMatch(/\.rag-backdrop\s*\{[^}]*position:fixed;\s*inset:0;[^}]*backdrop-filter:blur\(18px\)/);
     expect(css).toMatch(/\.rag-fab\s*\{[^}]*width:40px;\s*height:40px;\s*border-radius:999px/);
     expect(css).toMatch(/\.rag-fab::before\s*\{[^}]*filter:blur\(/);
     expect(css).toMatch(/\.rag-fab:hover\s*\{[^}]*backdrop-filter:blur\(/);

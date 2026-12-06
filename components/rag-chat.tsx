@@ -39,6 +39,7 @@ function answerQuery(raw: string, content: Portfolio): string {
 
 export function RagChat({ content }: { content: Portfolio }) {
   const [open, setOpen] = useState(false);
+  const [hovered, setHovered] = useState(false);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -71,6 +72,12 @@ export function RagChat({ content }: { content: Portfolio }) {
 
   return (
     <>
+      <div
+        className={`rag-backdrop${open || hovered ? " is-visible" : ""}${open ? " is-open" : ""}`}
+        aria-hidden="true"
+        onClick={open ? () => setOpen(false) : undefined}
+      />
+
       {open && (
         <section id="rag-chat-panel" className="rag-panel" role="dialog" aria-label="Portfolio assistant">
           <div className="rag-head">
@@ -126,6 +133,10 @@ export function RagChat({ content }: { content: Portfolio }) {
         aria-expanded={open}
         aria-controls="rag-chat-panel"
         onClick={() => setOpen((v) => !v)}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+        onFocus={() => setHovered(true)}
+        onBlur={() => setHovered(false)}
       >
         {open ? (
           <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>×</span>

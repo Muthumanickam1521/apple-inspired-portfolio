@@ -65,6 +65,9 @@ html { scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
 [data-density="spacious"] .apple-hero { padding:112px 0 84px; }
 [data-radius="sharp"] .project-link,[data-radius="sharp"] .case-cover { border-radius:12px; }
 [data-radius="soft"] .project-link,[data-radius="soft"] .case-cover { border-radius:32px; }
+.rag-backdrop { position:fixed; inset:0; z-index:35; background:color-mix(in srgb,var(--bg) 35%,transparent); -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%); opacity:0; pointer-events:none; transition:opacity .24s ease; }
+.rag-backdrop.is-visible { opacity:1; }
+.rag-backdrop.is-open { pointer-events:auto; }
 .rag-fab { position:fixed; right:20px; bottom:20px; z-index:40; width:40px; height:40px; border-radius:999px; border:0; background:color-mix(in srgb,var(--ink) 88%,transparent); color:var(--bg); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); display:inline-flex; align-items:center; justify-content:center; cursor:pointer; box-shadow:0 4px 14px rgba(0,0,0,.18),inset 0 0 0 1px color-mix(in srgb,var(--bg) 16%,transparent); transition:transform .22s ease,background-color .22s ease,-webkit-backdrop-filter .22s ease,backdrop-filter .22s ease,box-shadow .22s ease; }
 .rag-fab::before { content:""; position:absolute; inset:-4px; border-radius:999px; background:radial-gradient(circle,color-mix(in srgb,var(--blue) 55%,transparent),transparent 70%); filter:blur(8px); opacity:0; z-index:-1; pointer-events:none; transition:opacity .25s ease,transform .25s ease; }
 .rag-fab:hover { background:color-mix(in srgb,var(--ink) 74%,transparent); -webkit-backdrop-filter:blur(16px) saturate(160%); backdrop-filter:blur(16px) saturate(160%); transform:scale(1.06); }
