@@ -82,11 +82,19 @@ describe("homepage functionality", () => {
       expect(container.textContent).toContain(edu.institution);
     }
 
-    // Writing section links to /blog and up to 3 latest posts
+    // Writing section links to /blog and up to 3 latest posts as cards
     expect(container.querySelector('a[href="/blog"]')).toBeTruthy();
+    expect(container.querySelectorAll(".writing-card").length).toBeGreaterThan(0);
     for (const post of getPosts().slice(0, 3)) {
       expect(container.querySelector(`a[href="/blog/${post.slug}"]`)).toBeTruthy();
     }
+
+    // Minimal low-cognitive-load homepage omits Capabilities, Certifications & beyond, dates, numbers, and arrows on cards
+    expect(container.querySelector(".capabilities")).toBeNull();
+    expect(container.querySelector(".interests")).toBeNull();
+    expect(container.querySelectorAll("time").length).toBe(0);
+    expect(container.querySelector(".project-index")).toBeNull();
+    expect(container.querySelector(".project-mark")).toBeNull();
   });
 });
 
