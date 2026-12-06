@@ -12,7 +12,7 @@ export function SiteHeader({ content, home = false }: { content: Portfolio; home
     <header className="global-nav"><div className="nav-inner">
       <Link href={home ? "#top" : "/"} className="mark" aria-label={`${profile.name} home`}>{profile.name}</Link>
       <MainNav items={content.navigation} home={home} />
-      <div className="nav-actions"><a className="nav-resume" href={profile.resume} target="_blank" rel="noreferrer">Résumé</a></div>
+      <div className="nav-actions"><a className="nav-resume" href={profile.resume} target="_blank" rel="noreferrer">Resume</a></div>
     </div>{!home && <ReadingProgress />}</header>
   );
 }
