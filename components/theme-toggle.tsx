@@ -7,6 +7,10 @@ function currentTheme(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
 }
 
+function systemTheme(): Theme {
+  return matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 function subscribe(onStoreChange: () => void) {
   const media = matchMedia("(prefers-color-scheme: dark)");
   function onSystemChange(event: MediaQueryListEvent) {
@@ -28,7 +32,11 @@ export function ThemeToggle() {
   function toggle() {
     const nextTheme = currentTheme() === "light" ? "dark" : "light";
     document.documentElement.dataset.theme = nextTheme;
-    localStorage.setItem(themeStorageKey, nextTheme);
+    if (nextTheme === systemTheme()) {
+      localStorage.removeItem(themeStorageKey);
+    } else {
+      localStorage.setItem(themeStorageKey, nextTheme);
+    }
     window.dispatchEvent(new Event("theme-change"));
   }
 
