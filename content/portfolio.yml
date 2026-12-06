@@ -22,7 +22,7 @@ design:
 profile:
   firstName: Muthu
   name: Muthumanickam
-  role: Data, ML & AI Engineer
+  role: Data Scientist & ML Engineer
   location: Bangalore, Karnataka
   intro: 3 years shipping production ML, AutoML, and LLM systems.
   stats:
@@ -91,11 +91,11 @@ about:
 
 experience:
   - company: Syngene International Limited
-    role: Machine Learning Engineer
+    role: Data Scientist
     period: Bangalore · Full-time
     description: Built a parallelized ML pipeline generating 1,800+ features for 1M+ samples (cutting runtime from weeks to hours), developed an AutoML workflow used by 30+ scientists (95%+ faster model building), and shipped a client-facing graph matching model with 95%+ recall and 92%+ specificity.
   - company: Syngene International Limited (Internship)
-    role: Machine Learning Intern
+    role: Data Science Intern
     period: Bangalore · Internship
     description: Curated 30K+ tabular samples into 5K+ reliable records, generated 10K+ features with multiprocessing (+30% training efficiency via variance, ANOVA, RFE, and correlation filtering), built 2 PyTorch/scikit-learn MLP models (94% AUC, 0.35 error), and deployed them via FastAPI on AWS EC2.
 

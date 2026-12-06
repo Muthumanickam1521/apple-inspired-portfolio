@@ -1,8 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getPortfolio } from "@/lib/portfolio";
-import { formatDate, getPosts } from "@/lib/writing";
+import { getPosts } from "@/lib/writing";
+
+const blogTints = [
+  { tint: "#e2e8f0", ink: "#7389a6" },
+  { tint: "#dce9df", ink: "#6f9678" },
+  { tint: "#e5e2ef", ink: "#8c82b2" },
+];
 
 const { writing } = getPortfolio();
 
@@ -15,7 +22,7 @@ export default function BlogIndex() {
     <main>
       <SiteHeader content={content} />
       <section className="page-intro shell"><p className="kicker">Blog</p><h1>{content.writing.blogTitle}</h1><p>{content.writing.blogIntro}</p></section>
-      <section className="entry-list shell">{getPosts().map((post) => <Link key={post.slug} href={`/blog/${post.slug}`} className="entry-row"><time dateTime={post.date}>{formatDate(post.date)}</time><div><h2>{post.title}</h2><p>{post.summary}</p></div><b>›</b></Link>)}</section>
+      <section className="entry-list writing-grid shell">{getPosts().map((post, index) => { const palette = blogTints[index % blogTints.length]; return <Link key={post.slug} href={`/blog/${post.slug}`} className="project-link writing-card entry-row"><div className={`tile-art${post.image ? " has-image" : ""}`} style={{ "--project-tint": palette.tint, "--project-ink": palette.ink, backgroundImage: post.image ? `url(${post.image})` : undefined } as CSSProperties}><span className="project-word">{post.title}</span></div><div className="tile-copy"><h2>{post.title}</h2></div></Link>; })}</section>
       <SiteFooter content={content} />
     </main>
   );

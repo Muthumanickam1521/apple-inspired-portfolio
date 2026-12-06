@@ -5,7 +5,7 @@ import { parse } from "yaml";
 
 // Blog posts live in content/blog, one Markdown file each with a small YAML front matter block.
 
-export type Post = { slug: string; title: string; date: string; summary: string; html: string };
+export type Post = { slug: string; title: string; date: string; summary: string; image?: string; html: string };
 
 const FRONT_MATTER = /^---\r?\n([\s\S]*?)\r?\n---\r?\n?([\s\S]*)$/;
 
@@ -40,6 +40,7 @@ export function getPosts(): Post[] {
     html,
     title: String(data.title ?? ""),
     summary: String(data.summary ?? ""),
+    image: data.image ? String(data.image) : undefined,
   }));
 }
 

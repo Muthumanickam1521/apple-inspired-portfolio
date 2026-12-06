@@ -6,6 +6,12 @@ import { getPortfolio } from "@/lib/portfolio";
 import { getPosts } from "@/lib/writing";
 import type { CSSProperties } from "react";
 
+const blogTints = [
+  { tint: "#e2e8f0", ink: "#7389a6" },
+  { tint: "#dce9df", ink: "#6f9678" },
+  { tint: "#e5e2ef", ink: "#8c82b2" },
+];
+
 export default function Home() {
   const content = getPortfolio();
   const { profile } = content;
@@ -32,7 +38,7 @@ export default function Home() {
 
       <section className="history shell" id="experience"><Reveal><p className="kicker">Experience & education</p><h2>A few places that<br />shaped <span>my perspective.</span></h2></Reveal><div className="history-list">{content.experience.map((item, index) => <Reveal key={item.company} delay={index*.06}><article className="history-row"><p>{item.period}</p><div><h3>{item.role}</h3><h4>{item.company}</h4></div><p>{item.description}</p></article></Reveal>)}</div><Reveal><div className="education-row"><p>Education</p><div>{content.education.map((item) => <p key={item.institution}><strong>{item.degree}</strong><br />{item.institution} <span>· {item.period}</span></p>)}</div></div></Reveal></section>
 
-      <section className="writing shell" id="writing"><Reveal><p className="kicker">{content.writing.eyebrow}</p><h2>{content.writing.title}</h2></Reveal><Reveal><div className="writing-col"><div className="writing-head"><h3>Latest posts</h3><Link href="/blog">All posts</Link></div><div className="writing-grid">{posts.map((post) => <Link key={post.slug} href={`/blog/${post.slug}`} className="writing-card"><h3>{post.title}</h3></Link>)}</div></div></Reveal></section>
+      <section className="writing shell" id="writing"><Reveal><p className="kicker">{content.writing.eyebrow}</p><h2>{content.writing.title}</h2></Reveal><Reveal><div className="writing-col"><div className="writing-head"><h3>Latest posts</h3><Link href="/blog">All posts</Link></div><div className="writing-grid">{posts.map((post, index) => { const palette = blogTints[index % blogTints.length]; return <Link key={post.slug} href={`/blog/${post.slug}`} className="project-link writing-card"><div className={`tile-art${post.image ? " has-image" : ""}`} style={{ "--project-tint": palette.tint, "--project-ink": palette.ink, backgroundImage: post.image ? `url(${post.image})` : undefined } as CSSProperties}><span className="project-word">{post.title}</span></div><div className="tile-copy"><h3>{post.title}</h3></div></Link>; })}</div></div></Reveal></section>
 
       <footer id="contact"><div className="shell footer-main"><Reveal><p className="kicker">Open to new roles and projects?</p><h2>Let&apos;s make something<br /><span>remarkable.</span></h2><div className="footer-actions"><a href={`mailto:${profile.email}`} className="button primary">Start a conversation <b>↗</b></a><a href={profile.resume} className="button text-button" target="_blank" rel="noreferrer">Download resume <b>↓</b></a></div></Reveal></div><div className="shell footer-meta"><p>© {new Date().getFullYear()} {profile.name}</p><div>{content.socials.map((social) => <a key={social.label} href={social.url} target="_blank" rel="noreferrer">{social.label}</a>)}</div><div className="footer-end"><ThemeToggle /><p>{content.footer.credit}</p></div></div></footer>
     </main>
