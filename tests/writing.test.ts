@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, getPost, getPosts } from "@/lib/writing";
+import { formatDate, getPost, getPosts, highlightCode } from "@/lib/writing";
 
 const posts = getPosts();
 
@@ -30,6 +30,16 @@ describe("blog posts (content/blog)", () => {
   it("finds a post by slug and returns undefined for unknown slugs", () => {
     expect(getPost(posts[0].slug)?.title).toBe(posts[0].title);
     expect(getPost("does-not-exist")).toBeUndefined();
+  });
+
+  it("renders fenced code blocks in minimal Carbon-style windows with theme-ready syntax tokens", () => {
+    const playbook = getPost("good-practices-in-data-science");
+    expect(playbook).toBeDefined();
+    expect(playbook?.html).toContain('class="carbon-window"');
+    expect(playbook?.html).toContain('class="carbon-dots"');
+    expect(playbook?.html).toContain('class="carbon-copy"');
+    expect(playbook?.html).toContain('class="tok-kw"');
+    expect(highlightCode('import pandas as pd\nprint("hi") # note', "python")).toContain('class="tok-cmt"');
   });
 });
 

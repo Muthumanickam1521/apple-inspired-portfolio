@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
+import { CodeCopy } from "@/components/code-copy";
 import { RagChat } from "@/components/rag-chat";
 import { getDesign, getPortfolio, siteUrl } from "@/lib/portfolio";
 import { getThemeScript } from "@/lib/theme";
@@ -56,6 +57,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         {children}
+        <CodeCopy />
         <RagChat content={portfolio} />
         <Analytics />
       </body>
