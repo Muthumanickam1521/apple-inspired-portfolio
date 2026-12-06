@@ -44,7 +44,7 @@ export function RagChat({ content }: { content: Portfolio }) {
     {
       id: 0,
       role: "assistant",
-      text: `Hi! Ask me anything about ${content.profile.name}'s projects, ML stack, or experience.`,
+      text: `Currently under building — full RAG assistant coming soon. In the meantime, ask me anything about ${content.profile.name}'s projects, ML stack, or experience.`,
     },
   ]);
   const nextId = useRef(1);
@@ -76,7 +76,7 @@ export function RagChat({ content }: { content: Portfolio }) {
           <div className="rag-head">
             <div>
               <strong>Ask about {content.profile.firstName}</strong>
-              <span>Portfolio RAG</span>
+              <span>Portfolio RAG · Under building</span>
             </div>
             <button type="button" className="rag-close" onClick={() => setOpen(false)} aria-label="Close assistant">
               ×
@@ -130,9 +130,12 @@ export function RagChat({ content }: { content: Portfolio }) {
         {open ? (
           <span aria-hidden="true" style={{ fontSize: 18, lineHeight: 1 }}>×</span>
         ) : (
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-            <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z" />
-            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z" />
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M5 17.5L4 21l3.5-1H17a4 4 0 0 0 4-4V8a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v6.5a3 3 0 0 0 2 3z" />
+            <path d="M9.5 13.5L12 9.5l2.5 4" />
+            <circle cx="12" cy="9.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="9.5" cy="13.5" r="1" fill="currentColor" stroke="none" />
+            <circle cx="14.5" cy="13.5" r="1" fill="currentColor" stroke="none" />
           </svg>
         )}
       </button>

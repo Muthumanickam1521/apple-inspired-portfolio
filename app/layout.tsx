@@ -2,7 +2,8 @@ import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
-import { getDesign, siteUrl } from "@/lib/portfolio";
+import { RagChat } from "@/components/rag-chat";
+import { getDesign, getPortfolio, siteUrl } from "@/lib/portfolio";
 import { getThemeScript } from "@/lib/theme";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  const portfolio = getPortfolio();
   const design = getDesign();
   const designStyle = { "--accent-light": design.accent, "--accent-dark": design.accentDark } as CSSProperties;
 
@@ -54,6 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       </head>
       <body>
         {children}
+        <RagChat content={portfolio} />
         <Analytics />
       </body>
     </html>
