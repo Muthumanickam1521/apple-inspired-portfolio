@@ -19,58 +19,69 @@ export function MainNav({ items, home = false }: { items: Portfolio["navigation"
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
-    if (!home) return;
+    if (!home || typeof IntersectionObserver === "undefined") return;
 
     const sectionIds = items
       .map((item) => (item.href.startsWith("#") ? item.href.slice(1) : ""))
       .filter(Boolean);
     if (!sectionIds.length) return;
 
-    let rafId = 0;
+    const heroEl = document.querySelector(".apple-hero");
+    const targets: Element[] = [];
+    if (heroEl) targets.push(heroEl);
+    for (const id of sectionIds) {
+      const el = document.getElementById(id);
+      if (el) targets.push(el);
+    }
+    if (!targets.length) return;
 
-    const computeActive = () => {
-      rafId = 0;
-      const scrollY = window.scrollY;
-      const viewportH = window.innerHeight;
-      const docH = document.documentElement.scrollHeight;
+    const intersecting = new Map<Element, number>();
 
-      if (scrollY < 100) {
-        setScrollSection((prev) => (prev === null ? prev : null));
-        return;
-      }
-
-      if (viewportH + scrollY >= docH - 32) {
-        const last = `#${sectionIds[sectionIds.length - 1]}`;
-        setScrollSection((prev) => (prev === last ? prev : last));
-        return;
-      }
-
-      const probeLine = scrollY + Math.min(viewportH * 0.34, 260);
-      let current: string | null = null;
-
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const top = el.getBoundingClientRect().top + scrollY;
-        if (top <= probeLine) {
-          current = `#${id}`;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            intersecting.set(entry.target, entry.intersectionRatio);
+          } else {
+            intersecting.delete(entry.target);
+          }
         }
-      }
 
-      setScrollSection((prev) => (prev === current ? prev : current));
-    };
+        if (heroEl && intersecting.has(heroEl)) {
+          setScrollSection((prev) => (prev === null ? prev : null));
+          return;
+        }
 
-    const onScroll = () => {
-      if (!rafId) rafId = window.requestAnimationFrame(computeActive);
-    };
+        const lastId = sectionIds[sectionIds.length - 1];
+        const lastEl = document.getElementById(lastId);
+        if (lastEl && (intersecting.get(lastEl) ?? 0) >= 0.7) {
+          const next = `#${lastId}`;
+          setScrollSection((prev) => (prev === next ? prev : next));
+          return;
+        }
 
-    computeActive();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
+        let current: string | null = null;
+        for (const id of sectionIds) {
+          const el = document.getElementById(id);
+          if (el && intersecting.has(el)) {
+            current = `#${id}`;
+            break;
+          }
+        }
+
+        if (current !== null) {
+          setScrollSection((prev) => (prev === current ? prev : current));
+        }
+      },
+      { rootMargin: "-20% 0px -35% 0px", threshold: [0, 0.7] },
+    );
+
+    for (const el of targets) {
+      observer.observe(el);
+    }
+
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      observer.disconnect();
     };
   }, [home, items]);
 

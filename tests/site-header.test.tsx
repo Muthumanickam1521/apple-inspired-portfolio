@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getPortfolio } from "@/lib/portfolio";
@@ -38,55 +38,80 @@ describe("site header and footer", () => {
   });
 
   it("highlights the active section on scroll on the homepage", async () => {
-    const sections = [
-      { id: "work", top: 500 },
-      { id: "about", top: 1400 },
-      { id: "experience", top: 2300 },
-      { id: "writing", top: 3200 },
-      { id: "contact", top: 4100 },
-    ];
-    const created = sections.map(({ id, top }) => {
+    const hero = document.createElement("section");
+    hero.className = "apple-hero";
+    document.body.appendChild(hero);
+
+    const sections = ["work", "about", "experience", "writing", "contact"].map((id) => {
       const el = document.createElement("section");
       el.id = id;
-      el.getBoundingClientRect = () => ({ top: top - window.scrollY } as DOMRect);
       document.body.appendChild(el);
       return el;
     });
 
-    Object.defineProperty(window, "innerHeight", { value: 800, configurable: true });
-    Object.defineProperty(document.documentElement, "scrollHeight", { value: 5000, configurable: true });
-    Object.defineProperty(window, "scrollY", { value: 0, writable: true, configurable: true });
-    vi.stubGlobal("requestAnimationFrame", (cb: FrameRequestCallback) => {
-      queueMicrotask(() => cb(0));
-      return 1;
-    });
+    let observerCallback: IntersectionObserverCallback | null = null;
+    class MockIntersectionObserver implements IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = "";
+      readonly thresholds: ReadonlyArray<number> = [];
+      constructor(cb: IntersectionObserverCallback) {
+        observerCallback = cb;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+
+    const emit = (entries: Array<{ target: Element; isIntersecting: boolean; intersectionRatio?: number }>) => {
+      observerCallback?.(
+        entries.map((entry) => ({
+          target: entry.target,
+          isIntersecting: entry.isIntersecting,
+          intersectionRatio: entry.intersectionRatio ?? (entry.isIntersecting ? 1 : 0),
+        })) as IntersectionObserverEntry[],
+        {} as IntersectionObserver,
+      );
+    };
 
     try {
       render(<SiteHeader content={content} home />);
-      await act(async () => {});
+      await act(async () => {
+        emit([{ target: hero, isIntersecting: true }]);
+      });
       expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBeNull();
 
       await act(async () => {
-        window.scrollY = 450;
-        fireEvent.scroll(window);
+        emit([
+          { target: hero, isIntersecting: false },
+          { target: sections[0], isIntersecting: true },
+        ]);
       });
       expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBe("location");
       expect(screen.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBeNull();
 
       await act(async () => {
-        window.scrollY = 1300;
-        fireEvent.scroll(window);
+        emit([
+          { target: sections[0], isIntersecting: false },
+          { target: sections[1], isIntersecting: true },
+        ]);
       });
       expect(screen.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBe("location");
       expect(screen.getByRole("link", { name: "Work" }).getAttribute("aria-current")).toBeNull();
 
       await act(async () => {
-        window.scrollY = 4200;
-        fireEvent.scroll(window);
+        emit([
+          { target: sections[1], isIntersecting: false },
+          { target: sections[4], isIntersecting: true, intersectionRatio: 0.9 },
+        ]);
       });
       expect(screen.getByRole("link", { name: "Contact" }).getAttribute("aria-current")).toBe("location");
     } finally {
-      for (const el of created) el.remove();
+      hero.remove();
+      for (const el of sections) el.remove();
     }
   });
 

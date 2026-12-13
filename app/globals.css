@@ -53,7 +53,9 @@ nav a.is-active { color:var(--ink); font-weight:600; }
 .footer-end { display:flex; align-items:center; gap:14px; }
 .footer-end p { margin:0; }
 .reading-progress { position:absolute; left:0; right:0; bottom:-1px; height:2.5px; pointer-events:none; overflow:hidden; background:transparent; }
-.reading-progress-fill { height:100%; width:100%; transform-origin:left center; background:linear-gradient(90deg,var(--blue),color-mix(in srgb,var(--blue) 70%,#5ac8fa)); transition:transform .08s linear; will-change:transform; }
+@keyframes reading-progress-grow { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+.reading-progress-fill { height:100%; width:100%; transform-origin:left center; transform:scaleX(0); background:linear-gradient(90deg,var(--blue),color-mix(in srgb,var(--blue) 70%,#5ac8fa)); will-change:transform; }
+@supports (animation-timeline: scroll(root)) { .reading-progress-fill { animation:reading-progress-grow linear both; animation-timeline:scroll(root); } }
 html { scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
 ::-webkit-scrollbar { width:8px; height:8px; }
 ::-webkit-scrollbar-track { background:transparent; }
