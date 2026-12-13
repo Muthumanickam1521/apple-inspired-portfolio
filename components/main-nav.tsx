@@ -35,13 +35,16 @@ export function MainNav({ items, home = false }: { items: Portfolio["navigation"
     }
     if (!targets.length) return;
 
-    const intersecting = new Map<Element, number>();
+    const intersecting = new Map<Element, { ratio: number; height: number }>();
 
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            intersecting.set(entry.target, entry.intersectionRatio);
+            intersecting.set(entry.target, {
+              ratio: entry.intersectionRatio,
+              height: entry.intersectionRect?.height ?? entry.intersectionRatio,
+            });
           } else {
             intersecting.delete(entry.target);
           }
@@ -54,18 +57,20 @@ export function MainNav({ items, home = false }: { items: Portfolio["navigation"
 
         const lastId = sectionIds[sectionIds.length - 1];
         const lastEl = document.getElementById(lastId);
-        if (lastEl && (intersecting.get(lastEl) ?? 0) >= 0.7) {
+        if (lastEl && (intersecting.get(lastEl)?.ratio ?? 0) >= 0.7) {
           const next = `#${lastId}`;
           setScrollSection((prev) => (prev === next ? prev : next));
           return;
         }
 
         let current: string | null = null;
+        let bestHeight = -1;
         for (const id of sectionIds) {
           const el = document.getElementById(id);
-          if (el && intersecting.has(el)) {
+          const metrics = el ? intersecting.get(el) : undefined;
+          if (metrics && metrics.height > bestHeight) {
+            bestHeight = metrics.height;
             current = `#${id}`;
-            break;
           }
         }
 
@@ -73,7 +78,7 @@ export function MainNav({ items, home = false }: { items: Portfolio["navigation"
           setScrollSection((prev) => (prev === current ? prev : current));
         }
       },
-      { rootMargin: "-20% 0px -35% 0px", threshold: [0, 0.7] },
+      { rootMargin: "-20% 0px -35% 0px", threshold: [0, 0.25, 0.5, 0.7] },
     );
 
     for (const el of targets) {
