@@ -9,6 +9,7 @@ import { getPortfolio } from "@/lib/portfolio";
 let mockPathname = "/";
 vi.mock("next/navigation", () => ({
   usePathname: () => mockPathname,
+  useRouter: () => ({ prefetch: () => {}, push: () => {} }),
 }));
 
 const content = getPortfolio();

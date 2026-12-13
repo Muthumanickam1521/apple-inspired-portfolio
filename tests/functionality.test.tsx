@@ -4,6 +4,11 @@ import { join } from "node:path";
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import Home from "@/app/page";
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => "/",
+  useRouter: () => ({ prefetch: () => {}, push: () => {} }),
+}));
 import BlogIndex from "@/app/blog/page";
 import BlogPost, { generateMetadata as blogMetadata, generateStaticParams as blogStaticParams } from "@/app/blog/[slug]/page";
 import NotFound from "@/app/not-found";

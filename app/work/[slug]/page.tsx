@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { CSSProperties } from "react";
+import { PrefetchLink } from "@/components/prefetch-link";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getCaseStudies, getCaseStudy } from "@/lib/case-studies";
 import { getPortfolio } from "@/lib/portfolio";
@@ -34,7 +34,7 @@ export default async function CaseStudyPage({ params }: Props) {
       <SiteHeader content={content} />
       <article className="case-study">
         <header className="case-head shell">
-          <Link href="/#work" className="back-link"><b>‹</b> Selected work</Link>
+          <PrefetchLink href="/#work" className="back-link"><b>‹</b> Selected work</PrefetchLink>
           <p className="kicker">{project.category} <span>·</span> {project.year}</p>
           <h1>{project.title}</h1>
           <p className="post-summary">{project.description}</p>
@@ -46,7 +46,7 @@ export default async function CaseStudyPage({ params }: Props) {
           <dl className="case-facts">{facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
         </div>
         <div className="case-body shell prose" dangerouslySetInnerHTML={{ __html: study.html }} />
-        {next && next.slug !== slug && <div className="shell"><Link href={`/work/${next.slug}`} className="next-case"><span>Next project</span><strong>{next.project.title} <b>›</b></strong></Link></div>}
+        {next && next.slug !== slug && <div className="shell"><PrefetchLink href={`/work/${next.slug}`} className="next-case"><span>Next project</span><strong>{next.project.title} <b>›</b></strong></PrefetchLink></div>}
       </article>
       <SiteFooter content={content} />
     </main>

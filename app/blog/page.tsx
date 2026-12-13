@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import type { CSSProperties } from "react";
+import { PrefetchLink } from "@/components/prefetch-link";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getPortfolio } from "@/lib/portfolio";
 import { getPosts } from "@/lib/writing";
@@ -22,7 +22,7 @@ export default function BlogIndex() {
     <main>
       <SiteHeader content={content} />
       <section className="page-intro shell"><p className="kicker">Blog</p><h1>{content.writing.blogTitle}</h1><p>{content.writing.blogIntro}</p></section>
-      <section className="entry-list writing-grid shell">{getPosts().map((post, index) => { const palette = blogTints[index % blogTints.length]; return <Link key={post.slug} href={`/blog/${post.slug}`} className="project-link writing-card entry-row"><div className={`tile-art${post.image ? " has-image" : ""}`} style={{ "--project-tint": palette.tint, "--project-ink": palette.ink, backgroundImage: post.image ? `url(${post.image})` : undefined } as CSSProperties}><span className="project-word">{post.title}</span></div><div className="tile-copy"><h2>{post.title}</h2></div></Link>; })}</section>
+      <section className="entry-list writing-grid shell">{getPosts().map((post, index) => { const palette = blogTints[index % blogTints.length]; return <PrefetchLink key={post.slug} href={`/blog/${post.slug}`} className="project-link writing-card entry-row"><div className={`tile-art${post.image ? " has-image" : ""}`} style={{ "--project-tint": palette.tint, "--project-ink": palette.ink, backgroundImage: post.image ? `url(${post.image})` : undefined } as CSSProperties}><span className="project-word">{post.title}</span></div><div className="tile-copy"><h2>{post.title}</h2></div></PrefetchLink>; })}</section>
       <SiteFooter content={content} />
     </main>
   );

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
+import { PrefetchLink } from "@/components/prefetch-link";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getPortfolio } from "@/lib/portfolio";
 import { formatDate, getPost, getPosts } from "@/lib/writing";
@@ -27,7 +27,7 @@ export default async function BlogPost({ params }: Props) {
     <main>
       <SiteHeader content={content} />
       <article className="post shell">
-        <Link href="/blog" className="back-link"><b>‹</b> Blog</Link>
+        <PrefetchLink href="/blog" className="back-link"><b>‹</b> Blog</PrefetchLink>
         <time dateTime={post.date}>{formatDate(post.date)}</time>
         <h1>{post.title}</h1>
         <p className="post-summary">{post.summary}</p>

@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { PrefetchLink } from "@/components/prefetch-link";
 import type { Portfolio } from "@/lib/portfolio";
 
 function routeSection(pathname: string | null): string | null {
@@ -101,7 +101,7 @@ export function MainNav({ items, home = false }: { items: Portfolio["navigation"
       {items.map((item) => {
         const isActive = activeHref === item.href;
         return (
-          <Link
+          <PrefetchLink
             key={item.label}
             href={`${base}${item.href}`}
             className={isActive ? "is-active" : undefined}
@@ -110,7 +110,7 @@ export function MainNav({ items, home = false }: { items: Portfolio["navigation"
             onClick={home ? () => setScrollSection(item.href) : undefined}
           >
             {item.label}
-          </Link>
+          </PrefetchLink>
         );
       })}
     </nav>
