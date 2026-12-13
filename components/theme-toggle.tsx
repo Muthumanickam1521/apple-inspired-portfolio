@@ -30,14 +30,25 @@ export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, currentTheme, () => "light" as Theme);
 
   function toggle() {
+    const root = document.documentElement;
     const nextTheme = currentTheme() === "light" ? "dark" : "light";
-    document.documentElement.dataset.theme = nextTheme;
+    root.classList.add("theme-switching");
+    root.dataset.theme = nextTheme;
     if (nextTheme === systemTheme()) {
       localStorage.removeItem(themeStorageKey);
     } else {
       localStorage.setItem(themeStorageKey, nextTheme);
     }
     window.dispatchEvent(new Event("theme-change"));
+    if (typeof requestAnimationFrame === "function") {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          root.classList.remove("theme-switching");
+        });
+      });
+    } else {
+      root.classList.remove("theme-switching");
+    }
   }
 
   return (

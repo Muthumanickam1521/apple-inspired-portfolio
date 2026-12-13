@@ -1,8 +1,8 @@
 import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
 import { CodeCopy } from "@/components/code-copy";
+import { DeferredAnalytics } from "@/components/deferred-analytics";
 import { RagChat } from "@/components/rag-chat";
 import { getDesign, getPortfolio, siteUrl } from "@/lib/portfolio";
 import { getThemeScript } from "@/lib/theme";
@@ -10,7 +10,10 @@ import "./globals.css";
 
 const inter = Inter({
   subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
   variable: "--font-inter",
 });
 
@@ -59,7 +62,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         {children}
         <CodeCopy />
         <RagChat content={portfolio} />
-        <Analytics />
+        <DeferredAnalytics />
       </body>
     </html>
   );
