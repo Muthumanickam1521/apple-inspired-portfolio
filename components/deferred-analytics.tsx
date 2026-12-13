@@ -5,11 +5,15 @@ import { useEffect, useState } from "react";
 
 /**
  * Defers Vercel Analytics hydration until idle / post-boot so main-thread TBT stays untouched.
+ * Skips mounting on local dev/preview hosts where `/_vercel/insights/script.js` is not served.
  */
 export function DeferredAnalytics() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    const host = window.location.hostname;
+    if (host === "localhost" || host === "127.0.0.1") return;
+
     const idleApi = window as Window & {
       requestIdleCallback?: (cb: IdleRequestCallback, opts?: IdleRequestOptions) => number;
       cancelIdleCallback?: (id: number) => void;
