@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
+import { createPortal } from "react-dom";
 import { PrefetchLink } from "@/components/prefetch-link";
 import type { Portfolio } from "@/lib/portfolio";
 
@@ -183,27 +184,30 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
         })}
       </nav>
       {open && menu && (
-        <div
-          ref={menuRef}
-          className="nav-menu"
-          style={{ left: open.left }}
-          onPointerEnter={cancelClose}
-          onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleClose(); }}
-          onBlur={handleBlur}
-        >
-          <div className="nav-menu-card" role="group" aria-label={menu.caption}>
-            <p className="nav-menu-caption">{menu.caption}</p>
-            {menu.items.map((entry) => {
-              const href = entry.href.startsWith("#") ? `${base}${entry.href}` : entry.href;
-              const content = <>{entry.label}{entry.sub && <small>{entry.sub}</small>}</>;
-              return entry.external ? (
-                <a key={entry.label} href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>{content}</a>
-              ) : (
-                <PrefetchLink key={entry.label} href={href} onClick={() => setOpen(null)}>{content}</PrefetchLink>
-              );
-            })}
+        <>
+          {typeof document !== "undefined" && createPortal(<div className="nav-menu-backdrop" aria-hidden="true" />, document.body)}
+          <div
+            ref={menuRef}
+            className="nav-menu"
+            style={{ left: open.left }}
+            onPointerEnter={cancelClose}
+            onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleClose(); }}
+            onBlur={handleBlur}
+          >
+            <div className="nav-menu-card" role="group" aria-label={menu.caption}>
+              <p className="nav-menu-caption">{menu.caption}</p>
+              {menu.items.map((entry) => {
+                const href = entry.href.startsWith("#") ? `${base}${entry.href}` : entry.href;
+                const content = <>{entry.label}{entry.sub && <small>{entry.sub}</small>}</>;
+                return entry.external ? (
+                  <a key={entry.label} href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>{content}</a>
+                ) : (
+                  <PrefetchLink key={entry.label} href={href} onClick={() => setOpen(null)}>{content}</PrefetchLink>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </>
   );
