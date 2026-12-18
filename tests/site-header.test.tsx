@@ -31,19 +31,26 @@ describe("site header and footer", () => {
     }
   });
 
-  it("opens a quick-view dropdown when a tab is focused and closes on Escape", () => {
+  it("opens a quick-view dropdown when a tab is focused or hovered and closes on Escape", () => {
     render(<SiteHeader content={content} home />);
     expect(screen.queryByRole("group", { name: "Selected work" })).toBeNull();
-    expect(document.querySelector(".nav-menu-backdrop")).toBeNull();
+    expect(document.querySelector(".nav-menu-backdrop")).not.toBeNull();
+    expect(document.querySelector(".nav-menu-backdrop.is-visible")).toBeNull();
+
     fireEvent.focus(screen.getByRole("link", { name: "Work" }));
     const group = screen.getByRole("group", { name: "Selected work" });
-    expect(document.querySelector(".nav-menu-backdrop")).not.toBeNull();
+    expect(document.querySelector(".nav-menu-backdrop.is-visible")).not.toBeNull();
     for (const project of content.projects) {
       expect(group.querySelector(`a[href="/work/${project.slug}"]`)).not.toBeNull();
     }
+
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("group", { name: "Selected work" })).toBeNull();
-    expect(document.querySelector(".nav-menu-backdrop")).toBeNull();
+    expect(document.querySelector(".nav-menu-backdrop.is-visible")).toBeNull();
+
+    fireEvent.pointerOver(screen.getByRole("link", { name: "Work" }), { pointerType: "mouse" });
+    expect(screen.getByRole("group", { name: "Selected work" })).toBeTruthy();
+    expect(document.querySelector(".nav-menu-backdrop.is-visible")).not.toBeNull();
   });
 
   it("has no dropdown for tabs without a menu", () => {

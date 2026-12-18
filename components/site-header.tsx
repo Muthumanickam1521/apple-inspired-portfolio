@@ -43,11 +43,14 @@ export function SiteHeader({ content, home = false }: { content: Portfolio; home
   const { profile } = content;
 
   return (
-    <header className="global-nav"><div className="nav-inner">
-      <PrefetchLink href={home ? "#top" : "/"} className="mark" aria-label={`${profile.name} home`}>{profile.name}</PrefetchLink>
-      <MainNav items={content.navigation} menus={buildMenus(content)} home={home} />
-      <div className="nav-actions"><a className="nav-resume" href={profile.resume} target="_blank" rel="noreferrer">Resume</a></div>
-    </div>{!home && <ReadingProgress />}</header>
+    <>
+      <header className="global-nav"><div className="nav-inner">
+        <PrefetchLink href={home ? "#top" : "/"} className="mark" aria-label={`${profile.name} home`}>{profile.name}</PrefetchLink>
+        <MainNav items={content.navigation} menus={buildMenus(content)} home={home} />
+        <div className="nav-actions"><a className="nav-resume" href={profile.resume} target="_blank" rel="noreferrer">Resume</a></div>
+      </div>{!home && <ReadingProgress />}</header>
+      <div className="nav-menu-backdrop" aria-hidden="true" />
+    </>
   );
 }
 

@@ -2,7 +2,6 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
-import { createPortal } from "react-dom";
 import { PrefetchLink } from "@/components/prefetch-link";
 import type { Portfolio } from "@/lib/portfolio";
 
@@ -50,7 +49,7 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
   }
 
   function handleNavPointerOver(event: PointerEvent<HTMLElement>) {
-    if (event.pointerType !== "mouse") return;
+    if (event.pointerType === "touch") return;
     const link = (event.target as HTMLElement).closest<HTMLElement>("a");
     if (link?.dataset.menuHref) openFor(link);
     else scheduleClose();
@@ -155,6 +154,16 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
   }, [activeHref]);
 
   const menu = open ? menus[open.href] : undefined;
+  const isMenuOpen = Boolean(open && menu);
+
+  useEffect(() => {
+    const backdrop = navRef.current?.closest(".global-nav")?.nextElementSibling;
+    if (!backdrop?.classList.contains("nav-menu-backdrop")) return;
+    backdrop.classList.toggle("is-visible", isMenuOpen);
+    return () => {
+      backdrop.classList.remove("is-visible");
+    };
+  }, [isMenuOpen]);
 
   return (
     <>
@@ -162,7 +171,7 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
         ref={navRef}
         aria-label="Main navigation"
         onPointerOver={handleNavPointerOver}
-        onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleClose(); }}
+        onPointerLeave={(event) => { if (event.pointerType !== "touch") scheduleClose(); }}
         onFocus={(event) => openFor((event.target as HTMLElement).closest("a"))}
         onBlur={handleBlur}
       >
@@ -184,30 +193,28 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
         })}
       </nav>
       {open && menu && (
-        <>
-          {typeof document !== "undefined" && createPortal(<div className="nav-menu-backdrop" aria-hidden="true" />, document.body)}
-          <div
-            ref={menuRef}
-            className="nav-menu"
-            style={{ left: open.left }}
-            onPointerEnter={cancelClose}
-            onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleClose(); }}
-            onBlur={handleBlur}
-          >
-            <div className="nav-menu-card" role="group" aria-label={menu.caption}>
-              <p className="nav-menu-caption">{menu.caption}</p>
-              {menu.items.map((entry) => {
-                const href = entry.href.startsWith("#") ? `${base}${entry.href}` : entry.href;
-                const content = <>{entry.label}{entry.sub && <small>{entry.sub}</small>}</>;
-                return entry.external ? (
-                  <a key={entry.label} href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>{content}</a>
-                ) : (
-                  <PrefetchLink key={entry.label} href={href} onClick={() => setOpen(null)}>{content}</PrefetchLink>
-                );
-              })}
-            </div>
+        <div
+          ref={menuRef}
+          className="nav-menu"
+          style={{ left: open.left }}
+          onPointerEnter={cancelClose}
+          onPointerOver={cancelClose}
+          onPointerLeave={(event) => { if (event.pointerType !== "touch") scheduleClose(); }}
+          onBlur={handleBlur}
+        >
+          <div className="nav-menu-card" role="group" aria-label={menu.caption}>
+            <p className="nav-menu-caption">{menu.caption}</p>
+            {menu.items.map((entry) => {
+              const href = entry.href.startsWith("#") ? `${base}${entry.href}` : entry.href;
+              const content = <>{entry.label}{entry.sub && <small>{entry.sub}</small>}</>;
+              return entry.external ? (
+                <a key={entry.label} href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>{content}</a>
+              ) : (
+                <PrefetchLink key={entry.label} href={href} onClick={() => setOpen(null)}>{content}</PrefetchLink>
+              );
+            })}
           </div>
-        </>
+        </div>
       )}
     </>
   );
