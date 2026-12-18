@@ -70,7 +70,7 @@ html { scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
 ::-webkit-scrollbar-thumb { background:var(--line); border-radius:999px; border:2px solid transparent; background-clip:content-box; }
 ::-webkit-scrollbar-thumb:hover { background:color-mix(in srgb,var(--muted) 65%,transparent); background-clip:content-box; }
 ::-webkit-scrollbar-thumb:active { background:var(--muted); background-clip:content-box; }
-@media(max-width:720px){ .global-nav { height:auto; min-height:56px; }.nav-inner { display:flex; justify-content:space-between; } nav { justify-content:safe center; }.hero-stats { grid-template-columns:1fr; margin-top:40px; }.hero-stats > div + div { border-left:0; border-top:1px solid var(--line); }.footer-meta .footer-end { order:3; } }
+@media(max-width:720px){ nav a { height:auto; padding:0 10px; } .global-nav { height:auto; min-height:56px; }.nav-inner { display:flex; justify-content:space-between; } nav { justify-content:safe center; }.hero-stats { grid-template-columns:1fr; margin-top:40px; }.hero-stats > div + div { border-left:0; border-top:1px solid var(--line); }.footer-meta .footer-end { order:3; } }
 @media(pointer:coarse){ .button,.nav-resume,.theme-toggle { min-height:44px; } }
 @media(prefers-reduced-motion:reduce){ .reveal { opacity:1; transform:none; } *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
 .reveal { opacity:0; transform:translate3d(0,16px,0); transition:transform 420ms cubic-bezier(0.16,1,0.3,1) var(--reveal-delay,0ms), opacity 420ms cubic-bezier(0.16,1,0.3,1) var(--reveal-delay,0ms); }
