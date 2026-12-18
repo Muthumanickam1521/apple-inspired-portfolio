@@ -25,7 +25,8 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPointerType = useRef<string>("mouse");
-  const [open, setOpen] = useState<{ href: string; left: number } | null>(null);
+  const clickLockUntil = useRef(0);
+  const [open, setOpen] = useState<string | null>(null);
   const [navHovered, setNavHovered] = useState(false);
 
   const cancelClose = useCallback(() => {
@@ -52,13 +53,7 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
     const href = link?.dataset.menuHref;
     if (!link || !href || !menus[href]) return;
     cancelClose();
-    const header = link.closest<HTMLElement>(".global-nav");
-    const headerLeft = header?.getBoundingClientRect().left ?? 0;
-    const rect = link.getBoundingClientRect();
-    const half = 124;
-    const center = rect.left - headerLeft + rect.width / 2;
-    const max = (header?.clientWidth ?? window.innerWidth) - half - 8;
-    setOpen({ href, left: Math.min(Math.max(center, half + 8), max) });
+    setOpen(href);
   }
 
   function handleNavPointerOver(event: PointerEvent<HTMLElement>) {
@@ -118,6 +113,8 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
           }
         }
 
+        if (Date.now() < clickLockUntil.current) return;
+
         if (heroEl && intersecting.has(heroEl)) {
           setScrollSection((prev) => (prev === null ? prev : null));
           return;
@@ -153,8 +150,18 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
       observer.observe(el);
     }
 
+    const unlockScroll = () => {
+      clickLockUntil.current = 0;
+    };
+    window.addEventListener("wheel", unlockScroll, { passive: true });
+    window.addEventListener("touchmove", unlockScroll, { passive: true });
+    window.addEventListener("scrollend", unlockScroll, { passive: true });
+
     return () => {
       observer.disconnect();
+      window.removeEventListener("wheel", unlockScroll);
+      window.removeEventListener("touchmove", unlockScroll);
+      window.removeEventListener("scrollend", unlockScroll);
     };
   }, [home, items]);
 
@@ -169,7 +176,7 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
     nav.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
   }, [activeHref]);
 
-  const menu = open ? menus[open.href] : undefined;
+  const menu = open ? menus[open] : undefined;
   const isMenuOpen = Boolean(open && menu);
   const isBlurred = navHovered || isMenuOpen;
 
@@ -223,7 +230,13 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
               data-active={isActive ? "true" : undefined}
               data-menu-href={menus[item.href] ? item.href : undefined}
               aria-current={isActive ? (home ? "location" : "page") : undefined}
-              onClick={home ? () => setScrollSection(item.href) : undefined}
+              onClick={() => {
+                setOpen(null);
+                if (home) {
+                  clickLockUntil.current = Date.now() + 900;
+                  setScrollSection(item.href);
+                }
+              }}
             >
               {item.label}
             </PrefetchLink>
@@ -234,7 +247,6 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
         <div
           ref={menuRef}
           className="nav-menu"
-          style={{ left: open.left }}
           onPointerEnter={(event) => {
             lastPointerType.current = event.pointerType;
             if (event.pointerType === "touch") return;
@@ -269,15 +281,17 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
         >
           <div className="nav-menu-card" role="group" aria-label={menu.caption}>
             <p className="nav-menu-caption">{menu.caption}</p>
-            {menu.items.map((entry) => {
-              const href = entry.href.startsWith("#") ? `${base}${entry.href}` : entry.href;
-              const content = <>{entry.label}{entry.sub && <small>{entry.sub}</small>}</>;
-              return entry.external ? (
-                <a key={entry.label} href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>{content}</a>
-              ) : (
-                <PrefetchLink key={entry.label} href={href} onClick={() => setOpen(null)}>{content}</PrefetchLink>
-              );
-            })}
+            <div className="nav-menu-list">
+              {menu.items.map((entry) => {
+                const href = entry.href.startsWith("#") ? `${base}${entry.href}` : entry.href;
+                const content = <>{entry.label}{entry.sub && <small>{entry.sub}</small>}</>;
+                return entry.external ? (
+                  <a key={entry.label} href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>{content}</a>
+                ) : (
+                  <PrefetchLink key={entry.label} href={href} onClick={() => setOpen(null)}>{content}</PrefetchLink>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

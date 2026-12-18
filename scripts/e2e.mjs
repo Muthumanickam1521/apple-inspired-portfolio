@@ -55,7 +55,7 @@ try {
 
     // Theme toggle switches light <-> dark and persists across reload
     const beforeTheme = await page.evaluate(() => document.documentElement.dataset.theme || "light");
-    await page.locator("footer .theme-toggle").click();
+    await page.locator("header .theme-toggle").click();
     const afterTheme = await page.evaluate(() => document.documentElement.dataset.theme);
     assert(afterTheme && afterTheme !== beforeTheme, `Theme did not toggle (remained ${beforeTheme})`);
     await page.reload({ waitUntil: "networkidle" });

@@ -47,7 +47,7 @@ export function SiteHeader({ content, home = false }: { content: Portfolio; home
       <header className="global-nav"><div className="nav-inner">
         <PrefetchLink href={home ? "#top" : "/"} className="mark" aria-label={`${profile.name} home`}>{profile.name}</PrefetchLink>
         <MainNav items={content.navigation} menus={buildMenus(content)} home={home} />
-        <div className="nav-actions"><a className="nav-resume" href={profile.resume} target="_blank" rel="noreferrer">Resume</a></div>
+        <div className="nav-actions"><a className="nav-resume" href={profile.resume} target="_blank" rel="noreferrer">Resume</a><ThemeToggle /></div>
       </div>{!home && <ReadingProgress />}</header>
       <div className="nav-menu-backdrop" aria-hidden="true" />
     </>
@@ -56,6 +56,6 @@ export function SiteHeader({ content, home = false }: { content: Portfolio; home
 
 export function SiteFooter({ content }: { content: Portfolio }) {
   return (
-    <footer><div className="shell footer-meta"><p>© {new Date().getFullYear()} {content.profile.name}</p><div className="footer-links">{content.socials.map((social) => <a key={social.label} href={social.url} target="_blank" rel="noreferrer">{social.label}</a>)}</div><div className="footer-end"><ThemeToggle /><p>{content.footer.credit}</p></div></div></footer>
+    <footer><div className="shell footer-meta"><p>© {new Date().getFullYear()} {content.profile.name}</p><div className="footer-links">{content.socials.map((social) => <a key={social.label} href={social.url} target="_blank" rel="noreferrer">{social.label}</a>)}</div><div className="footer-end"><p>{content.footer.credit}</p></div></div></footer>
   );
 }

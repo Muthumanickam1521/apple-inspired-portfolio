@@ -194,6 +194,78 @@ describe("site header and footer", () => {
     expect(css).toContain("justify-self:end");
   });
 
+  it("renders the theme toggle at the right end of the header and not in the footer", () => {
+    render(
+      <>
+        <SiteHeader content={content} home />
+        <SiteFooter content={content} />
+      </>,
+    );
+    const headerActions = document.querySelector("header.global-nav .nav-actions");
+    expect(headerActions).not.toBeNull();
+    const toggle = screen.getByRole("button", { name: /Switch to (dark|light) theme/i });
+    expect(headerActions?.contains(toggle)).toBe(true);
+    expect(headerActions?.lastElementChild).toBe(toggle);
+    expect(document.querySelector("footer .theme-toggle")).toBeNull();
+  });
+
+  it("suppresses intermediate scroll-spy highlight transitions right after clicking a section link", async () => {
+    const hero = document.createElement("section");
+    hero.className = "apple-hero";
+    document.body.appendChild(hero);
+    const sections = ["work", "about", "experience", "writing", "contact"].map((id) => {
+      const el = document.createElement("section");
+      el.id = id;
+      document.body.appendChild(el);
+      return el;
+    });
+
+    let observerCallback: IntersectionObserverCallback | null = null;
+    class MockIntersectionObserver implements IntersectionObserver {
+      readonly root = null;
+      readonly rootMargin = "";
+      readonly thresholds: ReadonlyArray<number> = [];
+      constructor(cb: IntersectionObserverCallback) {
+        observerCallback = cb;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords(): IntersectionObserverEntry[] {
+        return [];
+      }
+    }
+    vi.stubGlobal("IntersectionObserver", MockIntersectionObserver);
+
+    try {
+      render(<SiteHeader content={content} home />);
+      fireEvent.click(screen.getByRole("link", { name: "Writing" }));
+      expect(screen.getByRole("link", { name: "Writing" }).getAttribute("aria-current")).toBe("location");
+
+      await act(async () => {
+        observerCallback?.(
+          [{ target: sections[1], isIntersecting: true, intersectionRatio: 1 }] as unknown as IntersectionObserverEntry[],
+          {} as IntersectionObserver,
+        );
+      });
+      expect(screen.getByRole("link", { name: "Writing" }).getAttribute("aria-current")).toBe("location");
+      expect(screen.getByRole("link", { name: "About" }).getAttribute("aria-current")).toBeNull();
+    } finally {
+      hero.remove();
+      for (const el of sections) el.remove();
+    }
+  });
+
+  it("uses matching blur strength, zero nav transition, left-to-right quick view, and card whitening on hover", () => {
+    const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+    expect(css).toContain(".nav-menu-card {");
+    expect(css).toContain("backdrop-filter:blur(18px) saturate(140%)");
+    expect(css).toContain("nav a { display:inline-flex; align-items:center; height:100%; padding:0 18px; font-size:15px; opacity:1; color:var(--muted); font-weight:400; transition:none; }");
+    expect(css).toContain(".nav-menu-list { display:grid; grid-template-rows:repeat(3,auto); grid-auto-flow:column;");
+    expect(css).toContain(".project-link:hover,.writing-card:hover { background:#fff;");
+    expect(css).not.toMatch(/\.writing-card:hover\s+\.tile-copy\s+h3/);
+  });
+
   it("exposes accessible landmarks and the résumé link", () => {
     render(<SiteHeader content={content} home />);
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeTruthy();
