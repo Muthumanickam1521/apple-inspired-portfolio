@@ -1,9 +1,13 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type FocusEvent, type PointerEvent } from "react";
 import { PrefetchLink } from "@/components/prefetch-link";
 import type { Portfolio } from "@/lib/portfolio";
+
+export type NavMenuItem = { label: string; sub?: string; href: string; external?: boolean };
+export type NavMenu = { caption: string; items: NavMenuItem[] };
+export type NavMenus = Record<string, NavMenu>;
 
 function routeSection(pathname: string | null): string | null {
   if (!pathname) return null;
@@ -12,11 +16,59 @@ function routeSection(pathname: string | null): string | null {
   return null;
 }
 
-export function MainNav({ items, home = false }: { items: Portfolio["navigation"]; home?: boolean }) {
+export function MainNav({ items, menus = {}, home = false }: { items: Portfolio["navigation"]; menus?: NavMenus; home?: boolean }) {
   const pathname = usePathname();
   const base = home ? "" : "/";
   const [scrollSection, setScrollSection] = useState<string | null>(null);
   const navRef = useRef<HTMLElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [open, setOpen] = useState<{ href: string; left: number } | null>(null);
+
+  const cancelClose = useCallback(() => {
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    closeTimer.current = null;
+  }, []);
+  const scheduleClose = useCallback(() => {
+    cancelClose();
+    closeTimer.current = setTimeout(() => setOpen(null), 120);
+  }, [cancelClose]);
+  useEffect(() => cancelClose, [cancelClose]);
+
+  function openFor(link: HTMLElement | null) {
+    const href = link?.dataset.menuHref;
+    if (!link || !href || !menus[href]) return;
+    cancelClose();
+    const header = link.closest<HTMLElement>(".global-nav");
+    const headerLeft = header?.getBoundingClientRect().left ?? 0;
+    const rect = link.getBoundingClientRect();
+    const half = 124;
+    const center = rect.left - headerLeft + rect.width / 2;
+    const max = (header?.clientWidth ?? window.innerWidth) - half - 8;
+    setOpen({ href, left: Math.min(Math.max(center, half + 8), max) });
+  }
+
+  function handleNavPointerOver(event: PointerEvent<HTMLElement>) {
+    if (event.pointerType !== "mouse") return;
+    const link = (event.target as HTMLElement).closest<HTMLElement>("a");
+    if (link?.dataset.menuHref) openFor(link);
+    else scheduleClose();
+  }
+
+  function handleBlur(event: FocusEvent<HTMLElement>) {
+    const next = event.relatedTarget as Node | null;
+    if (next && (navRef.current?.contains(next) || menuRef.current?.contains(next))) return;
+    setOpen(null);
+  }
+
+  useEffect(() => {
+    if (!open) return;
+    function onKey(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(null);
+    }
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   useEffect(() => {
     if (!home || typeof IntersectionObserver === "undefined") return;
@@ -101,23 +153,58 @@ export function MainNav({ items, home = false }: { items: Portfolio["navigation"
     nav.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
   }, [activeHref]);
 
+  const menu = open ? menus[open.href] : undefined;
+
   return (
-    <nav ref={navRef} aria-label="Main navigation">
-      {items.map((item) => {
-        const isActive = activeHref === item.href;
-        return (
-          <PrefetchLink
-            key={item.label}
-            href={`${base}${item.href}`}
-            className={isActive ? "is-active" : undefined}
-            data-active={isActive ? "true" : undefined}
-            aria-current={isActive ? (home ? "location" : "page") : undefined}
-            onClick={home ? () => setScrollSection(item.href) : undefined}
-          >
-            {item.label}
-          </PrefetchLink>
-        );
-      })}
-    </nav>
+    <>
+      <nav
+        ref={navRef}
+        aria-label="Main navigation"
+        onPointerOver={handleNavPointerOver}
+        onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleClose(); }}
+        onFocus={(event) => openFor((event.target as HTMLElement).closest("a"))}
+        onBlur={handleBlur}
+      >
+        {items.map((item) => {
+          const isActive = activeHref === item.href;
+          return (
+            <PrefetchLink
+              key={item.label}
+              href={`${base}${item.href}`}
+              className={isActive ? "is-active" : undefined}
+              data-active={isActive ? "true" : undefined}
+              data-menu-href={menus[item.href] ? item.href : undefined}
+              aria-current={isActive ? (home ? "location" : "page") : undefined}
+              onClick={home ? () => setScrollSection(item.href) : undefined}
+            >
+              {item.label}
+            </PrefetchLink>
+          );
+        })}
+      </nav>
+      {open && menu && (
+        <div
+          ref={menuRef}
+          className="nav-menu"
+          style={{ left: open.left }}
+          onPointerEnter={cancelClose}
+          onPointerLeave={(event) => { if (event.pointerType === "mouse") scheduleClose(); }}
+          onBlur={handleBlur}
+        >
+          <div className="nav-menu-card" role="group" aria-label={menu.caption}>
+            <p className="nav-menu-caption">{menu.caption}</p>
+            {menu.items.map((entry) => {
+              const href = entry.href.startsWith("#") ? `${base}${entry.href}` : entry.href;
+              const content = <>{entry.label}{entry.sub && <small>{entry.sub}</small>}</>;
+              return entry.external ? (
+                <a key={entry.label} href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>{content}</a>
+              ) : (
+                <PrefetchLink key={entry.label} href={href} onClick={() => setOpen(null)}>{content}</PrefetchLink>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </>
   );
 }

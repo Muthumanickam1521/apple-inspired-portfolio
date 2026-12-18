@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { getPortfolio } from "@/lib/portfolio";
@@ -29,6 +29,24 @@ describe("site header and footer", () => {
     for (const item of content.navigation) {
       expect(screen.getByRole("link", { name: item.label }).getAttribute("href")).toBe(item.href);
     }
+  });
+
+  it("opens a quick-view dropdown when a tab is focused and closes on Escape", () => {
+    render(<SiteHeader content={content} home />);
+    expect(screen.queryByRole("group", { name: "Selected work" })).toBeNull();
+    fireEvent.focus(screen.getByRole("link", { name: "Work" }));
+    const group = screen.getByRole("group", { name: "Selected work" });
+    for (const project of content.projects) {
+      expect(group.querySelector(`a[href="/work/${project.slug}"]`)).not.toBeNull();
+    }
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("group", { name: "Selected work" })).toBeNull();
+  });
+
+  it("has no dropdown for tabs without a menu", () => {
+    render(<SiteHeader content={content} home />);
+    fireEvent.focus(screen.getByRole("link", { name: "About" }));
+    expect(document.querySelector(".nav-menu")).toBeNull();
   });
 
   it("links the nav back to the homepage sections on other pages", () => {
