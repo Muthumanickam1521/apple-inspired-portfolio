@@ -23,7 +23,10 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
   const navRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const lastPointerType = useRef<string>("mouse");
   const [open, setOpen] = useState<{ href: string; left: number } | null>(null);
+  const [navHovered, setNavHovered] = useState(false);
 
   const cancelClose = useCallback(() => {
     if (closeTimer.current) clearTimeout(closeTimer.current);
@@ -34,6 +37,16 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
     closeTimer.current = setTimeout(() => setOpen(null), 120);
   }, [cancelClose]);
   useEffect(() => cancelClose, [cancelClose]);
+
+  const cancelBlurClose = useCallback(() => {
+    if (blurTimer.current) clearTimeout(blurTimer.current);
+    blurTimer.current = null;
+  }, []);
+  const scheduleBlurClose = useCallback(() => {
+    cancelBlurClose();
+    blurTimer.current = setTimeout(() => setNavHovered(false), 120);
+  }, [cancelBlurClose]);
+  useEffect(() => cancelBlurClose, [cancelBlurClose]);
 
   function openFor(link: HTMLElement | null) {
     const href = link?.dataset.menuHref;
@@ -64,7 +77,10 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
   useEffect(() => {
     if (!open) return;
     function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(null);
+      if (event.key === "Escape") {
+        setOpen(null);
+        setNavHovered(false);
+      }
     }
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -155,23 +171,45 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
 
   const menu = open ? menus[open.href] : undefined;
   const isMenuOpen = Boolean(open && menu);
+  const isBlurred = navHovered || isMenuOpen;
 
   useEffect(() => {
     const backdrop = navRef.current?.closest(".global-nav")?.nextElementSibling;
     if (!backdrop?.classList.contains("nav-menu-backdrop")) return;
-    backdrop.classList.toggle("is-visible", isMenuOpen);
+    backdrop.classList.toggle("is-visible", isBlurred);
     return () => {
       backdrop.classList.remove("is-visible");
     };
-  }, [isMenuOpen]);
+  }, [isBlurred]);
 
   return (
     <>
       <nav
         ref={navRef}
         aria-label="Main navigation"
+        onPointerEnter={(event) => {
+          lastPointerType.current = event.pointerType;
+          if (event.pointerType === "touch") return;
+          cancelBlurClose();
+          setNavHovered(true);
+        }}
+        onMouseEnter={() => {
+          if (lastPointerType.current === "touch") return;
+          cancelBlurClose();
+          setNavHovered(true);
+        }}
         onPointerOver={handleNavPointerOver}
-        onPointerLeave={(event) => { if (event.pointerType !== "touch") scheduleClose(); }}
+        onPointerLeave={(event) => {
+          lastPointerType.current = event.pointerType;
+          if (event.pointerType === "touch") return;
+          scheduleClose();
+          scheduleBlurClose();
+        }}
+        onMouseLeave={() => {
+          if (lastPointerType.current === "touch") return;
+          scheduleClose();
+          scheduleBlurClose();
+        }}
         onFocus={(event) => openFor((event.target as HTMLElement).closest("a"))}
         onBlur={handleBlur}
       >
@@ -197,9 +235,36 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
           ref={menuRef}
           className="nav-menu"
           style={{ left: open.left }}
-          onPointerEnter={cancelClose}
-          onPointerOver={cancelClose}
-          onPointerLeave={(event) => { if (event.pointerType !== "touch") scheduleClose(); }}
+          onPointerEnter={(event) => {
+            lastPointerType.current = event.pointerType;
+            if (event.pointerType === "touch") return;
+            cancelClose();
+            cancelBlurClose();
+            setNavHovered(true);
+          }}
+          onMouseEnter={() => {
+            if (lastPointerType.current === "touch") return;
+            cancelClose();
+            cancelBlurClose();
+            setNavHovered(true);
+          }}
+          onPointerOver={(event) => {
+            if (event.pointerType === "touch") return;
+            cancelClose();
+            cancelBlurClose();
+            setNavHovered(true);
+          }}
+          onPointerLeave={(event) => {
+            lastPointerType.current = event.pointerType;
+            if (event.pointerType === "touch") return;
+            scheduleClose();
+            scheduleBlurClose();
+          }}
+          onMouseLeave={() => {
+            if (lastPointerType.current === "touch") return;
+            scheduleClose();
+            scheduleBlurClose();
+          }}
           onBlur={handleBlur}
         >
           <div className="nav-menu-card" role="group" aria-label={menu.caption}>

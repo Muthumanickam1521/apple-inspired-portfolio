@@ -59,6 +59,29 @@ describe("site header and footer", () => {
     expect(document.querySelector(".nav-menu")).toBeNull();
   });
 
+  it("blurs the screen when hovering anywhere in the nav rectangle and clears on leave", () => {
+    vi.useFakeTimers();
+    try {
+      render(<SiteHeader content={content} home />);
+      const nav = screen.getByRole("navigation", { name: "Main navigation" });
+      expect(document.querySelector(".nav-menu-backdrop.is-visible")).toBeNull();
+
+      // Hovering a tab without a dropdown ("About") still blurs the screen
+      fireEvent.mouseEnter(nav);
+      fireEvent.pointerOver(screen.getByRole("link", { name: "About" }), { pointerType: "mouse" });
+      expect(document.querySelector(".nav-menu-backdrop.is-visible")).not.toBeNull();
+      expect(document.querySelector(".nav-menu")).toBeNull();
+
+      fireEvent.mouseLeave(nav);
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
+      expect(document.querySelector(".nav-menu-backdrop.is-visible")).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("links the nav back to the homepage sections on other pages", () => {
     render(<SiteHeader content={content} />);
     for (const item of content.navigation) {
