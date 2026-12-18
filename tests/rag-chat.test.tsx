@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { RagChat } from "@/components/rag-chat";
 import { getPortfolio } from "@/lib/portfolio";
 
@@ -11,6 +11,7 @@ const content = getPortfolio();
 describe("rag chatbot launcher", () => {
   afterEach(() => {
     cleanup();
+    vi.unstubAllGlobals();
   });
 
   it("opens on click, blurs background on hover/open, closes on backdrop or Escape, and answers grounded portfolio queries", () => {
@@ -49,10 +50,25 @@ describe("rag chatbot launcher", () => {
     expect(screen.queryByRole("dialog", { name: "Portfolio assistant" })).toBeNull();
   });
 
-  it("matches the 40x40px circular outer-ring launcher and full-page blur backdrop in globals.css", () => {
+  it("matches the 40x40px circular outer-ring launcher, 19vw x 60vh panel, and mobile hiding in globals.css", () => {
     const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
     expect(css).toMatch(/\.rag-backdrop\s*\{[^}]*position:fixed;\s*inset:0;[^}]*backdrop-filter:blur\(18px\)/);
+    expect(css).toMatch(/\.rag-panel\s*\{[^}]*right:20px;\s*bottom:70px;[^}]*19vw[^}]*60vh/);
     expect(css).toMatch(/\.rag-fab\s*\{[^}]*width:40px;\s*height:40px;\s*border-radius:999px;\s*border:2px solid var\(--ink\)/);
+    expect(css).toContain("@media(max-width:768px),(hover:none) and (pointer:coarse){ .rag-fab,.rag-panel,.rag-backdrop { display:none !important; } }");
     expect(css).not.toMatch(/\.rag-fab::before/);
+  });
+
+  it("disables rendering on mobile viewports and coarse touch devices", () => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query.includes("max-width: 768px") || query.includes("pointer: coarse"),
+      media: query,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }));
+
+    const { container } = render(<RagChat content={content} />);
+    expect(container.firstChild).toBeNull();
+    expect(screen.queryByRole("button", { name: /portfolio assistant/i })).toBeNull();
   });
 });

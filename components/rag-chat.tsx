@@ -1,7 +1,23 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Portfolio } from "@/lib/portfolio";
+
+const MOBILE_QUERY = "(max-width: 768px), (hover: none) and (pointer: coarse)";
+
+function getIsMobile(): boolean {
+  return typeof window !== "undefined" && typeof window.matchMedia === "function"
+    ? window.matchMedia(MOBILE_QUERY).matches
+    : false;
+}
+
+function subscribeMobile(onStoreChange: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => {};
+  const media = window.matchMedia(MOBILE_QUERY);
+  if (typeof media.addEventListener !== "function") return () => {};
+  media.addEventListener("change", onStoreChange);
+  return () => media.removeEventListener("change", onStoreChange);
+}
 
 type Message = { id: number; role: "user" | "assistant"; text: string };
 
@@ -38,6 +54,7 @@ function answerQuery(raw: string, content: Portfolio): string {
 }
 
 export function RagChat({ content }: { content: Portfolio }) {
+  const isMobile = useSyncExternalStore(subscribeMobile, getIsMobile, () => false);
   const [open, setOpen] = useState(false);
   const [hovered, setHovered] = useState(false);
   const [input, setInput] = useState("");
@@ -52,14 +69,14 @@ export function RagChat({ content }: { content: Portfolio }) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || isMobile) return;
     inputRef.current?.focus();
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [open]);
+  }, [open, isMobile]);
 
   function send(text: string) {
     const trimmed = text.trim();
@@ -69,6 +86,8 @@ export function RagChat({ content }: { content: Portfolio }) {
     setMessages((prev) => [...prev, userMsg, botMsg]);
     setInput("");
   }
+
+  if (isMobile) return null;
 
   return (
     <>
