@@ -34,8 +34,8 @@ html { scroll-padding-top:76px; }
 .nav-inner { display:grid; grid-template-columns:1fr auto 1fr; align-items:center; }
 nav { margin:0; justify-self:center; gap:2px; }
 .nav-actions { justify-self:end; }
-nav a { display:inline-flex; align-items:center; padding:9px clamp(10px,1.3vw,16px); border-radius:10px; font-size:15px; opacity:1; color:var(--muted); font-weight:400; transition:transform 160ms cubic-bezier(0.2,0,0,1),opacity 160ms cubic-bezier(0.2,0,0,1),background-color 160ms cubic-bezier(0.2,0,0,1),color 160ms cubic-bezier(0.2,0,0,1); }
-@media(hover:hover){ nav a:hover { color:var(--ink); background:var(--soft); } }
+nav a { display:inline-flex; align-items:center; height:40px; padding:0 14px; font-size:15px; opacity:1; color:var(--muted); font-weight:400; transition:transform 160ms cubic-bezier(0.2,0,0,1),opacity 160ms cubic-bezier(0.2,0,0,1),color 160ms cubic-bezier(0.2,0,0,1); }
+@media(hover:hover){ nav a:hover { color:var(--ink); } }
 nav a.is-active { color:var(--ink); font-weight:600; }
 .nav-resume { font-size:15px; opacity:1; border:1px solid var(--line); border-radius:999px; padding:8px 20px; }
 .nav-resume:hover { border-color:var(--blue); }
