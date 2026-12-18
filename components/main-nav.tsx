@@ -26,7 +26,7 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
   const blurTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastPointerType = useRef<string>("mouse");
   const clickLockUntil = useRef(0);
-  const [open, setOpen] = useState<string | null>(null);
+  const [open, setOpen] = useState<{ href: string; left: number } | null>(null);
   const [navHovered, setNavHovered] = useState(false);
 
   const cancelClose = useCallback(() => {
@@ -53,7 +53,19 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
     const href = link?.dataset.menuHref;
     if (!link || !href || !menus[href]) return;
     cancelClose();
-    setOpen(href);
+    const index = Number(link.dataset.navIndex ?? 0);
+    const t = items.length > 1 ? index / (items.length - 1) : 0;
+    const fraction = 0.5 * t;
+    const boxWidth = 248;
+    const header = link.closest<HTMLElement>(".global-nav");
+    const headerRect = header?.getBoundingClientRect();
+    const headerLeft = headerRect?.left ?? 0;
+    const containerWidth = header?.clientWidth || headerRect?.width || window.innerWidth;
+    const rect = link.getBoundingClientRect();
+    const tabLeft = rect.left - headerLeft;
+    const rawLeft = tabLeft + rect.width * fraction - boxWidth * fraction;
+    const maxLeft = Math.max(8, containerWidth - boxWidth - 8);
+    setOpen({ href, left: Math.min(Math.max(8, rawLeft), maxLeft) });
   }
 
   function handleNavPointerOver(event: PointerEvent<HTMLElement>) {
@@ -176,7 +188,7 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
     nav.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
   }, [activeHref]);
 
-  const menu = open ? menus[open] : undefined;
+  const menu = open ? menus[open.href] : undefined;
   const isMenuOpen = Boolean(open && menu);
   const isBlurred = navHovered || isMenuOpen;
 
@@ -220,7 +232,7 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
         onFocus={(event) => openFor((event.target as HTMLElement).closest("a"))}
         onBlur={handleBlur}
       >
-        {items.map((item) => {
+        {items.map((item, index) => {
           const isActive = activeHref === item.href;
           return (
             <PrefetchLink
@@ -229,6 +241,7 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
               className={isActive ? "is-active" : undefined}
               data-active={isActive ? "true" : undefined}
               data-menu-href={menus[item.href] ? item.href : undefined}
+              data-nav-index={index}
               aria-current={isActive ? (home ? "location" : "page") : undefined}
               onClick={() => {
                 setOpen(null);
@@ -247,6 +260,7 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
         <div
           ref={menuRef}
           className="nav-menu"
+          style={{ left: open.left }}
           onPointerEnter={(event) => {
             lastPointerType.current = event.pointerType;
             if (event.pointerType === "touch") return;
@@ -281,17 +295,15 @@ export function MainNav({ items, menus = {}, home = false }: { items: Portfolio[
         >
           <div className="nav-menu-card" role="group" aria-label={menu.caption}>
             <p className="nav-menu-caption">{menu.caption}</p>
-            <div className="nav-menu-list">
-              {menu.items.map((entry) => {
-                const href = entry.href.startsWith("#") ? `${base}${entry.href}` : entry.href;
-                const content = <>{entry.label}{entry.sub && <small>{entry.sub}</small>}</>;
-                return entry.external ? (
-                  <a key={entry.label} href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>{content}</a>
-                ) : (
-                  <PrefetchLink key={entry.label} href={href} onClick={() => setOpen(null)}>{content}</PrefetchLink>
-                );
-              })}
-            </div>
+            {menu.items.map((entry) => {
+              const href = entry.href.startsWith("#") ? `${base}${entry.href}` : entry.href;
+              const content = <>{entry.label}{entry.sub && <small>{entry.sub}</small>}</>;
+              return entry.external ? (
+                <a key={entry.label} href={href} target="_blank" rel="noreferrer" onClick={() => setOpen(null)}>{content}</a>
+              ) : (
+                <PrefetchLink key={entry.label} href={href} onClick={() => setOpen(null)}>{content}</PrefetchLink>
+              );
+            })}
           </div>
         </div>
       )}

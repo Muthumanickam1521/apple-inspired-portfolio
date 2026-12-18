@@ -203,7 +203,7 @@ describe("site header and footer", () => {
     );
     const headerActions = document.querySelector("header.global-nav .nav-actions");
     expect(headerActions).not.toBeNull();
-    const toggle = screen.getByRole("button", { name: /Switch to (dark|light) theme/i });
+    const toggle = screen.getByRole("button", { name: /switch to (dark|light|system) theme/i });
     expect(headerActions?.contains(toggle)).toBe(true);
     expect(headerActions?.lastElementChild).toBe(toggle);
     expect(document.querySelector("footer .theme-toggle")).toBeNull();
@@ -256,14 +256,43 @@ describe("site header and footer", () => {
     }
   });
 
-  it("uses matching blur strength, zero nav transition, left-to-right quick view, and card whitening on hover", () => {
+  it("uses matching blur strength, zero nav transition, compact quick view, and card whitening on hover", () => {
     const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
-    expect(css).toContain(".nav-menu-card {");
+    expect(css).toContain(".nav-menu { position:absolute; top:100%; width:248px;");
     expect(css).toContain("backdrop-filter:blur(18px) saturate(140%)");
     expect(css).toContain("nav a { display:inline-flex; align-items:center; height:100%; padding:0 18px; font-size:15px; opacity:1; color:var(--muted); font-weight:400; transition:none; }");
-    expect(css).toContain(".nav-menu-list { display:grid; grid-template-rows:repeat(3,auto); grid-auto-flow:column;");
     expect(css).toContain(".project-link:hover,.writing-card:hover { background:#fff;");
     expect(css).not.toMatch(/\.writing-card:hover\s+\.tile-copy\s+h3/);
+  });
+
+  it("aligns quick-view box left edge at leftmost tab and center at rightmost tab", () => {
+    render(<SiteHeader content={content} home />);
+    const header = document.querySelector(".global-nav") as HTMLElement;
+    Object.defineProperty(header, "clientWidth", { configurable: true, value: 1200 });
+    header.getBoundingClientRect = () => ({ left: 0, width: 1200, right: 1200, top: 0, bottom: 64, height: 64, x: 0, y: 0, toJSON: () => ({}) });
+
+    const work = screen.getByRole("link", { name: "Work" });
+    const experience = screen.getByRole("link", { name: "Experience" });
+    const contact = screen.getByRole("link", { name: "Contact" });
+
+    work.getBoundingClientRect = () => ({ left: 400, width: 70, right: 470, top: 0, bottom: 64, height: 64, x: 400, y: 0, toJSON: () => ({}) });
+    experience.getBoundingClientRect = () => ({ left: 550, width: 100, right: 650, top: 0, bottom: 64, height: 64, x: 550, y: 0, toJSON: () => ({}) });
+    contact.getBoundingClientRect = () => ({ left: 750, width: 80, right: 830, top: 0, bottom: 64, height: 64, x: 750, y: 0, toJSON: () => ({}) });
+
+    // Leftmost tab (Work): box left edge aligns with Work left edge (400px)
+    fireEvent.focus(work);
+    const menuWork = document.querySelector(".nav-menu") as HTMLElement;
+    expect(menuWork.style.left).toBe("400px");
+
+    // Middle tab (Experience, fraction=0.25): 550 + 100*0.25 - 248*0.25 = 513px
+    fireEvent.focus(experience);
+    const menuExp = document.querySelector(".nav-menu") as HTMLElement;
+    expect(menuExp.style.left).toBe("513px");
+
+    // Rightmost tab (Contact, fraction=0.5): center of 248px box aligns with Contact center (750 + 40 = 790 -> left = 790 - 124 = 666px)
+    fireEvent.focus(contact);
+    const menuContact = document.querySelector(".nav-menu") as HTMLElement;
+    expect(menuContact.style.left).toBe("666px");
   });
 
   it("exposes accessible landmarks and the résumé link", () => {

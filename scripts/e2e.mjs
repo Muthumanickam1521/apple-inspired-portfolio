@@ -53,14 +53,19 @@ try {
     const viewportMeta = await page.locator('meta[name="viewport"]').getAttribute("content");
     assert(viewportMeta && !/user-scalable\s*=\s*no|maximum-scale\s*=\s*1(\.0)?\b/i.test(viewportMeta), `Viewport blocks zoom: ${viewportMeta}`);
 
-    // Theme toggle switches light <-> dark and persists across reload
-    const beforeTheme = await page.evaluate(() => document.documentElement.dataset.theme || "light");
-    await page.locator("header .theme-toggle").click();
-    const afterTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    assert(afterTheme && afterTheme !== beforeTheme, `Theme did not toggle (remained ${beforeTheme})`);
+    // Theme toggle cycles system -> light -> dark -> system and persists manual choice across reload
+    const toggleBtn = page.locator("header .theme-toggle");
+    assert((await toggleBtn.getAttribute("data-mode")) === "system", "Expected default theme mode to be system");
+    await toggleBtn.click();
+    assert((await toggleBtn.getAttribute("data-mode")) === "light", "Expected first click to select light mode");
+    await toggleBtn.click();
+    assert((await toggleBtn.getAttribute("data-mode")) === "dark", "Expected second click to select dark mode");
+    assert((await page.evaluate(() => document.documentElement.dataset.theme)) === "dark", "Expected dark theme active");
     await page.reload({ waitUntil: "networkidle" });
-    const persistedTheme = await page.evaluate(() => document.documentElement.dataset.theme);
-    assert(persistedTheme === afterTheme, `Theme did not persist after reload (got ${persistedTheme}, expected ${afterTheme})`);
+    assert((await page.evaluate(() => document.documentElement.dataset.theme)) === "dark", "Dark theme did not persist after reload");
+    assert((await page.locator("header .theme-toggle").getAttribute("data-mode")) === "dark", "Dark mode did not persist after reload");
+    await page.locator("header .theme-toggle").click();
+    assert((await page.locator("header .theme-toggle").getAttribute("data-mode")) === "system", "Expected third click to return to system mode");
 
     // Case study navigation & next-project link
     const firstProjectHref = await page.locator(".project-link").first().getAttribute("href");
