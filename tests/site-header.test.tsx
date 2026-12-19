@@ -312,12 +312,9 @@ describe("site header and footer", () => {
     expect(screen.getByRole("progressbar", { name: "Reading progress" })).toBeTruthy();
   });
 
-  it("renders every social link in the footer, opened safely", () => {
+  it("omits social links from the minimal bottom footer bar", () => {
     render(<SiteFooter content={content} />);
-    for (const social of content.socials) {
-      const link = screen.getByRole("link", { name: social.label });
-      expect(link.getAttribute("href")).toBe(social.url);
-      expect(link.getAttribute("rel")).toContain("noreferrer");
-    }
+    expect(document.querySelector(".footer-links")).toBeNull();
+    expect(screen.queryByRole("link", { name: "LinkedIn" })).toBeNull();
   });
 });

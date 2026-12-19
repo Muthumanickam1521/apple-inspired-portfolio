@@ -145,6 +145,12 @@ export function RagChat({ content }: { content: Portfolio }) {
         </section>
       )}
 
+      {hovered && !open && (
+        <div className="rag-hint" role="tooltip">
+          RAG bot is under building
+        </div>
+      )}
+
       <button
         type="button"
         className="rag-fab"

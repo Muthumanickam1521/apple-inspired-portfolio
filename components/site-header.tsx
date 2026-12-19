@@ -56,6 +56,6 @@ export function SiteHeader({ content, home = false }: { content: Portfolio; home
 
 export function SiteFooter({ content }: { content: Portfolio }) {
   return (
-    <footer><div className="shell footer-meta"><p>© {new Date().getFullYear()} {content.profile.name}</p><div className="footer-links">{content.socials.map((social) => <a key={social.label} href={social.url} target="_blank" rel="noreferrer">{social.label}</a>)}</div><div className="footer-end"><p>{content.footer.credit}</p></div></div></footer>
+    <footer><div className="shell footer-meta"><p>© {new Date().getFullYear()} {content.profile.name}</p><div className="footer-end"><p>{content.footer.credit}</p></div></div></footer>
   );
 }
