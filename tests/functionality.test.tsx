@@ -87,6 +87,15 @@ describe("homepage functionality", () => {
       expect(container.textContent).toContain(edu.institution);
     }
 
+    // Open source contributions render with PR links
+    if (content.openSource && content.openSource.length > 0) {
+      expect(container.querySelector("#open-source")).toBeTruthy();
+      for (const item of content.openSource) {
+        expect(container.textContent).toContain(item.repo);
+        expect(container.querySelector(`a[href="${item.prUrl}"]`)).toBeTruthy();
+      }
+    }
+
     // Writing section links to /blog and up to 3 latest posts as cards
     expect(container.querySelector('a[href="/blog"]')).toBeTruthy();
     expect(container.querySelectorAll(".writing-card").length).toBeGreaterThan(0);

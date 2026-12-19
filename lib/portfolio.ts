@@ -22,6 +22,17 @@ export const defaultDesign: DesignConfig = {
   accentDark: "#2997ff",
 };
 
+export type OpenSourceContribution = {
+  repo: string;
+  prLabel: string;
+  prUrl: string;
+  issueLabel?: string;
+  issueUrl?: string;
+  title: string;
+  description: string;
+  tags?: string[];
+};
+
 export type Portfolio = {
   design?: Partial<DesignConfig>;
   profile: { firstName: string; name: string; role: string; location: string; intro: string; stats?: { value?: string; label: string }[]; availability: string; email: string; resume: string };
@@ -31,6 +42,7 @@ export type Portfolio = {
   about: { eyebrow: string; title: string; body: string; note: string };
   experience: { company: string; role: string; period: string; description: string }[];
   education: { institution: string; degree: string; period: string }[];
+  openSource?: OpenSourceContribution[];
   interests: { title: string; intro: string; items: { name: string; detail: string; symbol: string }[] };
   writing: { eyebrow: string; title: string; blogTitle: string; blogIntro: string };
   socials: { label: string; url: string }[];

@@ -37,6 +37,48 @@ export default function Home() {
 
       <section className="history shell" id="experience"><Reveal><p className="kicker">Experience & education</p><h2>A few places that<br />shaped <span>my perspective.</span></h2></Reveal><div className="history-list">{content.experience.map((item, index) => <Reveal key={item.company} delay={index*.06}><article className="history-row"><p>{item.period}</p><div><h3>{item.role}</h3><h4>{item.company}</h4></div><p>{item.description}</p></article></Reveal>)}</div><Reveal><div className="education-row"><p>Education</p><div>{content.education.map((item) => <p key={item.institution}><strong>{item.degree}</strong><br />{item.institution} <span>· {item.period}</span></p>)}</div></div></Reveal></section>
 
+      {content.openSource && content.openSource.length > 0 && (
+        <section className="open-source shell" id="open-source">
+          <Reveal>
+            <p className="kicker">Open source</p>
+            <h2>Fixes merged<br /><span>upstream.</span></h2>
+          </Reveal>
+          <div className="open-source-list">
+            {content.openSource.map((item, index) => (
+              <Reveal key={`${item.repo}-${item.prLabel}`} delay={index * 0.06}>
+                <article className="open-source-row">
+                  <div className="open-source-meta">
+                    <p className="open-source-repo">{item.repo}</p>
+                    <span className="open-source-badge">{item.prLabel}</span>
+                  </div>
+                  <div className="open-source-body">
+                    <h3>{item.title}</h3>
+                    <p>{item.description}</p>
+                    {item.tags && item.tags.length > 0 && (
+                      <div className="tile-tags">
+                        {item.tags.map((tag) => (
+                          <span key={tag}>{tag}</span>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                  <div className="open-source-links">
+                    <a href={item.prUrl} target="_blank" rel="noreferrer" className="open-source-link">
+                      View PR <span aria-hidden="true">↗</span>
+                    </a>
+                    {item.issueUrl && item.issueLabel && (
+                      <a href={item.issueUrl} target="_blank" rel="noreferrer" className="open-source-link secondary">
+                        {item.issueLabel} <span aria-hidden="true">↗</span>
+                      </a>
+                    )}
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
       <section className="writing shell" id="writing"><Reveal><p className="kicker">{content.writing.eyebrow}</p><h2>{content.writing.title}</h2></Reveal><Reveal><div className="writing-col"><div className="writing-head"><h3>Latest posts</h3><PrefetchLink href="/blog">All posts</PrefetchLink></div><div className="writing-grid">{posts.map((post, index) => { const palette = blogTints[index % blogTints.length]; return <PrefetchLink key={post.slug} href={`/blog/${post.slug}`} className="project-link writing-card"><div className={`tile-art${post.image ? " has-image" : ""}`} style={{ "--project-tint": palette.tint, "--project-ink": palette.ink, backgroundImage: post.image ? `url(${post.image})` : undefined } as CSSProperties}><span className="project-word">{post.title}</span></div><div className="tile-copy"><h3>{post.title}</h3></div></PrefetchLink>; })}</div></div></Reveal></section>
 
       <footer id="contact"><div className="shell footer-main"><Reveal><p className="kicker">Open to new roles and projects?</p><h2>Let&apos;s make something<br /><span>remarkable.</span></h2><div className="footer-actions"><a href={`mailto:${profile.email}`} className="button primary">Start a conversation <b>↗</b></a><a href={profile.resume} className="button text-button" target="_blank" rel="noreferrer">Download resume <b>↓</b></a></div><div className="contact-socials" aria-label="Social profiles">{[

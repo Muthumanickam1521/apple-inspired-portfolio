@@ -107,6 +107,16 @@ education:
     degree: B.Sc. in Physics — CGPA 8.65/10
     period: Undergraduate · MATLAB & Python
 
+openSource:
+  - repo: evanyeyeye/rainbow
+    prLabel: Merged PR #94
+    prUrl: "https://github.com/evanyeyeye/rainbow/pull/94"
+    issueLabel: Issue #76
+    issueUrl: "https://github.com/evanyeyeye/rainbow/issues/76"
+    title: Fix silent footer corruption in Agilent ChemStation .ms binary parsing
+    description: Bounded scan loops in parse_ms and ms_scan_times using header offset 0x104 (value * 2 - 2), added fallback handling for zero or out-of-range pointers, emitted UserWarning on scan-count mismatches, and added regression tests in tests/test_agilent.py. Contributed scrubbed real-world LC-MS .D sample data across 10+ instrument runs and documented the binary layout in docs/source/agilent/ms.rst.
+    tags: [Python, Binary Parsing, pytest, LC-MS]
+
 interests:
   title: Certifications & beyond
   intro: Continuous learning, foundations, and curiosity.
