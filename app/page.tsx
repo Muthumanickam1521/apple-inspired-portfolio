@@ -14,7 +14,9 @@ const blogTints = [
 export default function Home() {
   const content = getPortfolio();
   const { profile } = content;
-  const posts = getPosts().slice(0, 3);
+  const allPosts = getPosts();
+  const confessions = allPosts.find((post) => post.slug === "machine-learning-confessions");
+  const posts = [...allPosts.filter((post) => post !== confessions).slice(0, 3), ...(confessions ? [confessions] : [])];
 
   return (
     <main id="top">

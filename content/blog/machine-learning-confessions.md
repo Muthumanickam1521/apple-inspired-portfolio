@@ -1,5 +1,5 @@
 ---
-title: Machine Learning Confessions
+title: Data & ML Confessions
 date: 2025-01-05
 summary: Honest stats from the trenches—100K+ rejected features, 100+ Python environments, and one dream of teaching machines to make better mistakes than me.
 ---
