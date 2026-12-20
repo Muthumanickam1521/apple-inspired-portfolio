@@ -11,7 +11,7 @@
 #   accent:       "#0071e3" (Apple) | "#1a73e8" (Google) | "#0f9d58" (Emerald)
 #   accentDark:   "#2997ff" (Apple) | "#8ab4f8" (Google) | "#34d399" (Emerald)
 design:
-  defaultTheme: system
+  defaultTheme: light
   fontPreset: inter
   fontScale: default
   density: comfortable

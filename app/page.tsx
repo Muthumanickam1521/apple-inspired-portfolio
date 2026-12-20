@@ -1,6 +1,7 @@
 import { PrefetchLink } from "@/components/prefetch-link";
 import { Reveal } from "@/components/reveal";
 import { SiteHeader } from "@/components/site-header";
+import { UpdateBanner } from "@/components/update-banner";
 import { getPortfolio } from "@/lib/portfolio";
 import { getPosts } from "@/lib/writing";
 import type { CSSProperties } from "react";
@@ -21,6 +22,7 @@ export default function Home() {
   return (
     <main id="top">
       <SiteHeader content={content} home />
+      <UpdateBanner />
 
       <section className="apple-hero shell">
         <Reveal>

@@ -62,6 +62,13 @@ describe("homepage functionality", () => {
       expect(container.querySelector(`#${id}`), `section #${id}`).toBeTruthy();
     }
 
+    // Update banner renders prominently with message and looping SVG animation
+    const banner = container.querySelector(".update-banner");
+    expect(banner).toBeTruthy();
+    expect(banner?.textContent).toContain("I am updating my website.");
+    expect(banner?.textContent).toContain("Thanks for visiting :)");
+    expect(banner?.querySelector("svg.update-art")).toBeTruthy();
+
     // Hero content & contact CTA
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(content.profile.role);
     expect(container.textContent).toContain(content.profile.intro);

@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { CodeCopy } from "@/components/code-copy";
 import { DeferredAnalytics } from "@/components/deferred-analytics";
 import { RagChat } from "@/components/rag-chat";
@@ -15,6 +15,15 @@ const inter = Inter({
   preload: true,
   adjustFontFallback: true,
   variable: "--font-inter",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
+  preload: true,
+  adjustFontFallback: true,
+  variable: "--font-display",
 });
 
 const description = "Career portfolio of Muthumanickam — Data, ML & AI Engineer with 3 years of experience shipping production models, AutoML, and LLM systems.";
@@ -47,7 +56,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="en"
-      className={inter.variable}
+      className={`${inter.variable} ${plusJakarta.variable}`}
       data-font-preset={design.fontPreset}
       data-font-scale={design.fontScale}
       data-density={design.density}

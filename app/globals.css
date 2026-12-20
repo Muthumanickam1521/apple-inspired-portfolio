@@ -159,3 +159,30 @@ html { scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
 .interactive-surface:hover { transform:translate3d(0,-2px,0); }
 .interactive-surface:active,.button:active,.nav-resume:active,.theme-toggle:active,.rag-fab:active,.next-case:active { transform:scale3d(0.98,0.98,1); transition-duration:60ms; }
 .theme-switching,.theme-switching *,.theme-switching *::before,.theme-switching *::after { transition:none !important; }
+/* Centered pure-white update banner with Google Font display heading & looping SVG construction animation */
+.update-banner { background:#ffffff; color:#111111; border-bottom:1px solid #eceef2; padding:clamp(56px,8vw,104px) 24px; text-align:center; overflow:hidden; contain:layout style paint; }
+.update-banner-inner { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; }
+.update-art-wrap { display:flex; align-items:center; justify-content:center; }
+.update-art { width:clamp(140px,18vw,180px); height:auto; display:block; overflow:visible; }
+.update-orbit-cw { transform-origin:90px 90px; animation:update-spin-cw 18s linear infinite; will-change:transform; }
+.update-orbit-ccw { transform-origin:90px 90px; animation:update-spin-ccw 9s linear infinite; will-change:transform; }
+.update-block-1 { transform-origin:79px 106px; animation:update-float-a 3.6s ease-in-out infinite; will-change:transform; }
+.update-block-2 { transform-origin:101px 74px; animation:update-float-b 3.6s ease-in-out infinite; will-change:transform; }
+.update-block-3 { transform-origin:112px 104px; animation:update-float-c 3.6s ease-in-out infinite; will-change:transform; }
+.update-sparkle-1 { transform-origin:36px 49px; animation:update-pulse 2.8s ease-in-out infinite; will-change:transform,opacity; }
+.update-sparkle-2 { transform-origin:142px 41px; animation:update-pulse 2.8s ease-in-out 1.2s infinite; will-change:transform,opacity; }
+.update-pill { display:inline-flex; align-items:center; gap:8px; margin:0; padding:6px 14px; border-radius:999px; background:#f5f7fa; border:1px solid #e5e7eb; color:#374151; font-size:13px; font-weight:600; letter-spacing:0.01em; font-family:var(--font-display),var(--font-inter),sans-serif; }
+.update-pill-dot { width:8px; height:8px; border-radius:999px; background:#0071e3; animation:update-pulse 1.8s ease-in-out infinite; }
+.update-banner-title { font-family:var(--font-display),var(--font-inter),sans-serif; font-size:clamp(32px,6vw,72px); font-weight:800; line-height:1.08; letter-spacing:-0.045em; text-align:center; color:#111111; max-width:920px; margin:0 auto; }
+.update-banner-sub { display:block; margin-top:10px; color:#0071e3; font-weight:800; }
+.update-progress-track { width:min(280px,78vw); height:4px; margin-top:8px; border-radius:999px; background:#eceef2; overflow:hidden; position:relative; }
+.update-progress-bar { display:block; position:absolute; top:0; bottom:0; width:42%; border-radius:999px; background:linear-gradient(90deg,#0071e3,#38bdf8); animation:update-progress-slide 2.2s cubic-bezier(0.65,0,0.35,1) infinite; will-change:transform; }
+@keyframes update-spin-cw { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+@keyframes update-spin-ccw { from { transform:rotate(0deg); } to { transform:rotate(-360deg); } }
+@keyframes update-float-a { 0%,100% { transform:translate3d(0,0,0) scale(1); } 35% { transform:translate3d(-3px,-5px,0) scale(1.03); } 65% { transform:translate3d(2px,2px,0) scale(0.99); } }
+@keyframes update-float-b { 0%,100% { transform:translate3d(0,0,0) scale(1); } 40% { transform:translate3d(3px,4px,0) scale(1.04); } 70% { transform:translate3d(-2px,-4px,0) scale(0.98); } }
+@keyframes update-float-c { 0%,100% { transform:translate3d(0,0,0) scale(1); } 30% { transform:translate3d(4px,-4px,0) scale(1.05); } 60% { transform:translate3d(-2px,3px,0) scale(0.98); } }
+@keyframes update-pulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:0.45; transform:scale(0.84); } }
+@keyframes update-progress-slide { 0% { transform:translate3d(-110%,0,0); } 100% { transform:translate3d(260%,0,0); } }
+@media(max-width:720px){ .update-banner { padding:44px 16px; } .update-banner-inner { gap:16px; } .update-banner-title { font-size:clamp(28px,8.5vw,44px); } .update-banner-sub { margin-top:6px; } }
+@media(prefers-reduced-motion:reduce){ .update-orbit-cw,.update-orbit-ccw,.update-block-1,.update-block-2,.update-block-3,.update-sparkle-1,.update-sparkle-2,.update-pill-dot,.update-progress-bar { animation:none !important; } .update-progress-bar { width:58%; transform:translate3d(35%,0,0); } }
