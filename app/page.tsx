@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { PrefetchLink } from "@/components/prefetch-link";
 import { Reveal } from "@/components/reveal";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
@@ -40,13 +41,22 @@ export default function Home() {
           <p className="hero-lede">{profile.intro}</p>
           <div className="hero-actions"><a className="button primary" href="#work">View work <b>›</b></a><a className="button text-button" href={`mailto:${profile.email}`}>Contact <b>↗</b></a></div>
           {profile.stats && <dl className="hero-stats">{profile.stats.map((stat) => <div key={stat.label}>{stat.value && <dt>{stat.value}</dt>}<dd>{stat.label}</dd></div>)}</dl>}
+          <div className="hero-banner">
+            <Image
+              src="/images/hero-banner.jpg"
+              alt={`${profile.name} triple-monitor workstation`}
+              fill
+              sizes="(max-width: 720px) 100vw, 1320px"
+              priority
+            />
+          </div>
         </section>
 
         <section className="work-block" id="work"><div className="shell"><Reveal className="headline-row"><div><p className="kicker">Selected work</p><h2>Work that <span>shipped.</span></h2></div></Reveal></div><div className="project-rail shell">
           {content.projects.map((project, index) => <Reveal key={project.title} delay={index * 0.08} className={`project-tile tile-${index + 1}`}><PrefetchLink href={`/work/${project.slug}`} className="project-link"><div className={`tile-art${project.image ? " has-image" : ""}`} style={{ "--project-tint": project.accent, "--project-ink": project.accentDeep, backgroundImage: project.image ? `url(${project.image})` : undefined } as CSSProperties}><span className="project-word" aria-hidden="true">{project.title}</span></div><div className="tile-copy"><h3>{project.title}</h3>{project.tags.length > 0 && <div className="tile-tags">{project.tags.map((tag) => <span key={tag}>{tag}</span>)}</div>}</div></PrefetchLink></Reveal>)}
         </div></section>
 
-      <section className="about-apple" id="about"><div className="shell"><Reveal><p className="kicker">{content.about.eyebrow}</p><h2>{content.about.title}</h2><p>{content.about.body}</p><div className="availability-strip"><span>✦</span>{content.about.note}</div></Reveal></div></section>
+      <section className="about-apple" id="about"><div className="shell"><Reveal><div className="about-layout"><div className="about-avatar"><Image src="/images/avatar.jpg" alt={`${profile.name} portrait`} width={240} height={240} /></div><div className="about-copy"><p className="kicker">{content.about.eyebrow}</p><h2>{content.about.title}</h2><p>{content.about.body}</p><div className="availability-strip"><span>✦</span>{content.about.note}</div></div></div></Reveal></div></section>
 
       <section className="history shell" id="experience"><Reveal><p className="kicker">Experience</p><h2>Where I&apos;ve <span>built.</span></h2></Reveal><div className="history-list">{content.experience.map((item, index) => <Reveal key={item.company} delay={index*.06}><article className="history-row"><p>{item.period}</p><div><h3>{item.role}</h3><h4>{item.company}</h4></div><p>{item.description}</p></article></Reveal>)}</div><Reveal><div className="education-row"><p>Education</p><div>{content.education.map((item) => <p key={item.institution}><strong>{item.degree}</strong><br />{item.institution} <span>· {item.period}</span></p>)}</div></div></Reveal></section>
 
