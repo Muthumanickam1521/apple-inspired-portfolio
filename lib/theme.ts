@@ -1,4 +1,5 @@
 export type Theme = "light" | "dark";
+export type ThemeMode = "system" | Theme;
 
 export const themeStorageKey = "portfolio-theme";
 

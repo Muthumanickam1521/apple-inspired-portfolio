@@ -50,21 +50,51 @@ describe("theme", () => {
     expect(document.documentElement.dataset.theme).toBe("light");
   });
 
-  it("toggle reflects the theme already on the page", () => {
+  it("defaults to system mode and reflects a saved theme on mount", () => {
     document.documentElement.dataset.theme = "dark";
     render(<ThemeToggle />);
-    expect(screen.getByRole("button", { name: "Switch to light theme" })).toBeTruthy();
+    const btn = screen.getByRole("button", { name: /Theme: System \(switch to light theme\)/i });
+    expect(btn.getAttribute("data-mode")).toBe("system");
+    cleanup();
+
+    localStorage.setItem(themeStorageKey, "dark");
+    render(<ThemeToggle />);
+    const darkBtn = screen.getByRole("button", { name: /Theme: Dark \(switch to system theme\)/i });
+    expect(darkBtn.getAttribute("data-mode")).toBe("dark");
   });
 
-  it("toggle switches theme and remembers the choice", () => {
+  it("cycles system -> light -> dark -> system and persists manual overrides", () => {
+    const emitChange = mockSystemTheme(false);
     document.documentElement.dataset.theme = "light";
     render(<ThemeToggle />);
-    fireEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }));
+
+    const btn = screen.getByRole("button", { name: /Theme: System/i });
+    expect(btn.getAttribute("data-mode")).toBe("system");
+    expect(localStorage.getItem(themeStorageKey)).toBeNull();
+
+    // 1. system -> light
+    fireEvent.click(btn);
+    expect(btn.getAttribute("data-mode")).toBe("light");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(localStorage.getItem(themeStorageKey)).toBe("light");
+
+    // 2. light -> dark
+    fireEvent.click(btn);
+    expect(btn.getAttribute("data-mode")).toBe("dark");
     expect(document.documentElement.dataset.theme).toBe("dark");
     expect(localStorage.getItem(themeStorageKey)).toBe("dark");
+
+    // 3. dark -> system (clears override and follows system)
+    fireEvent.click(btn);
+    expect(btn.getAttribute("data-mode")).toBe("system");
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(localStorage.getItem(themeStorageKey)).toBeNull();
+
+    act(() => emitChange(true));
+    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 
-  it("follows live device theme changes when no manual override is saved", () => {
+  it("follows live device theme changes when in system mode", () => {
     const emitChange = mockSystemTheme(false);
     document.documentElement.dataset.theme = "light";
     render(<ThemeToggle />);
@@ -74,20 +104,5 @@ describe("theme", () => {
 
     act(() => emitChange(false));
     expect(document.documentElement.dataset.theme).toBe("light");
-  });
-
-  it("resumes following device theme when toggled back to match the device", () => {
-    const emitChange = mockSystemTheme(false);
-    document.documentElement.dataset.theme = "light";
-    render(<ThemeToggle />);
-
-    fireEvent.click(screen.getByRole("button", { name: "Switch to dark theme" }));
-    expect(localStorage.getItem(themeStorageKey)).toBe("dark");
-
-    fireEvent.click(screen.getByRole("button", { name: "Switch to light theme" }));
-    expect(localStorage.getItem(themeStorageKey)).toBeNull();
-
-    act(() => emitChange(true));
-    expect(document.documentElement.dataset.theme).toBe("dark");
   });
 });

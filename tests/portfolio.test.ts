@@ -47,6 +47,17 @@ describe("content/portfolio.yml", () => {
     }
   });
 
+  it("gives every open-source contribution valid metadata and https links", () => {
+    for (const item of content.openSource ?? []) {
+      expect(item.repo).toBeTruthy();
+      expect(item.prLabel).toBeTruthy();
+      expect(item.prUrl).toMatch(/^https:\/\//);
+      if (item.issueUrl) expect(item.issueUrl).toMatch(/^https:\/\//);
+      expect(item.title).toBeTruthy();
+      expect(item.description).toBeTruthy();
+    }
+  });
+
   it("has a valid pre-deployment design preset", () => {
     const design = getDesign();
     expect(["system", "light", "dark"]).toContain(design.defaultTheme);

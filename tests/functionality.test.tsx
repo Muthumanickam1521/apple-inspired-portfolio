@@ -62,6 +62,13 @@ describe("homepage functionality", () => {
       expect(container.querySelector(`#${id}`), `section #${id}`).toBeTruthy();
     }
 
+    // Update banner renders prominently with message and looping SVG animation
+    const banner = container.querySelector(".update-banner");
+    expect(banner).toBeTruthy();
+    expect(banner?.textContent).toContain("I am updating my website.");
+    expect(banner?.textContent).toContain("Thanks for visiting :)");
+    expect(banner?.querySelector("svg.update-art")).toBeTruthy();
+
     // Hero content & contact CTA
     expect(screen.getByRole("heading", { level: 1 }).textContent).toContain(content.profile.role);
     expect(container.textContent).toContain(content.profile.intro);
@@ -85,6 +92,15 @@ describe("homepage functionality", () => {
     }
     for (const edu of content.education) {
       expect(container.textContent).toContain(edu.institution);
+    }
+
+    // Open source contributions render with PR links
+    if (content.openSource && content.openSource.length > 0) {
+      expect(container.querySelector("#open-source")).toBeTruthy();
+      for (const item of content.openSource) {
+        expect(container.textContent).toContain(item.repo);
+        expect(container.querySelector(`a[href="${item.prUrl}"]`)).toBeTruthy();
+      }
     }
 
     // Writing section links to /blog and up to 3 latest posts as cards
