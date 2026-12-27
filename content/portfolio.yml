@@ -11,16 +11,16 @@
 #   accent:       "#0071e3" (Apple) | "#1a73e8" (Google) | "#0f9d58" (Emerald)
 #   accentDark:   "#2997ff" (Apple) | "#8ab4f8" (Google) | "#34d399" (Emerald)
 design:
-  defaultTheme: light
+  defaultTheme: system
   fontPreset: inter
-  fontScale: default
+  fontScale: large
   density: comfortable
   radius: rounded
   accent: "#0071e3"
   accentDark: "#2997ff"
 
 profile:
-  firstName: Muthu
+  firstName: Muthumanickam
   name: Muthumanickam
   role: Data Scientist & ML Engineer
   location: Bangalore, Karnataka
