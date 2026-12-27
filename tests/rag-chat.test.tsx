@@ -73,4 +73,57 @@ describe("rag chatbot launcher", () => {
     expect(container.firstChild).toBeNull();
     expect(screen.queryByRole("button", { name: /portfolio assistant/i })).toBeNull();
   });
+
+  it("sets aria-modal, log live region, conditional aria-controls, restores focus to .rag-fab on close, and auto-scrolls messages", () => {
+    const { container } = render(<RagChat content={content} />);
+    const fab = screen.getByRole("button", { name: "Open portfolio assistant" });
+
+    // Does not steal focus on initial mount and omits aria-controls while closed
+    expect(document.activeElement).not.toBe(fab);
+    expect(fab.getAttribute("aria-controls")).toBeNull();
+
+    // Open panel -> aria-controls appears, dialog has aria-modal="true", messages has role="log" & aria-live="polite"
+    fireEvent.click(fab);
+    expect(fab.getAttribute("aria-controls")).toBe("rag-chat-panel");
+
+    const dialog = screen.getByRole("dialog", { name: "Portfolio assistant" });
+    expect(dialog.getAttribute("aria-modal")).toBe("true");
+
+    const log = screen.getByRole("log", { name: "Conversation" });
+    expect(log.getAttribute("aria-live")).toBe("polite");
+    expect(log.getAttribute("aria-relevant")).toBe("additions");
+
+    // Auto-scroll updates scrollTop to scrollHeight when new messages arrive
+    let currentScrollHeight = 420;
+    Object.defineProperty(log, "scrollHeight", {
+      configurable: true,
+      get: () => currentScrollHeight,
+    });
+    log.scrollTop = 0;
+
+    fireEvent.click(screen.getByRole("button", { name: "Top projects" }));
+    expect(log.scrollTop).toBe(420);
+
+    currentScrollHeight = 680;
+    fireEvent.change(screen.getByLabelText("Ask a question"), { target: { value: "experience" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    expect(log.scrollTop).toBe(680);
+
+    // Escape closes and returns focus to .rag-fab
+    fireEvent.keyDown(window, { key: "Escape" });
+    expect(screen.queryByRole("dialog", { name: "Portfolio assistant" })).toBeNull();
+    expect(fab.getAttribute("aria-controls")).toBeNull();
+    expect(document.activeElement).toBe(fab);
+
+    // Close button (×) returns focus to .rag-fab
+    fireEvent.click(fab);
+    fireEvent.click(screen.getByRole("button", { name: "Close assistant" }));
+    expect(document.activeElement).toBe(fab);
+
+    // Backdrop click returns focus to .rag-fab
+    fireEvent.click(fab);
+    const backdrop = container.querySelector(".rag-backdrop") as HTMLElement;
+    fireEvent.click(backdrop);
+    expect(document.activeElement).toBe(fab);
+  });
 });

@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { MainNav, type NavMenus } from "@/components/main-nav";
 import { PrefetchLink } from "@/components/prefetch-link";
 import { ReadingProgress } from "@/components/reading-progress";
@@ -44,6 +45,7 @@ export function SiteHeader({ content, home = false }: { content: Portfolio; home
 
   return (
     <>
+      <a className="skip-link" href="#main-content">Skip to content</a>
       <header className="global-nav"><div className="nav-inner">
         <PrefetchLink href={home ? "#top" : "/"} className="mark" aria-label={`${profile.name} home`}>{profile.name}</PrefetchLink>
         <MainNav items={content.navigation} menus={buildMenus(content)} home={home} />
@@ -54,8 +56,11 @@ export function SiteHeader({ content, home = false }: { content: Portfolio; home
   );
 }
 
-export function SiteFooter({ content }: { content: Portfolio }) {
+export function SiteFooter({ content, id, children }: { content: Portfolio; id?: string; children?: ReactNode }) {
   return (
-    <footer><div className="shell footer-meta"><p>© {new Date().getFullYear()} {content.profile.name}</p><div className="footer-end"><p>{content.footer.credit}</p></div></div></footer>
+    <footer id={id}>
+      {children}
+      <div className="shell footer-meta"><p>© {new Date().getFullYear()} {content.profile.name}</p><div className="footer-end"><p>{content.footer.credit}</p></div></div>
+    </footer>
   );
 }

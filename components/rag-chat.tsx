@@ -67,16 +67,36 @@ export function RagChat({ content }: { content: Portfolio }) {
   ]);
   const nextId = useRef(1);
   const inputRef = useRef<HTMLInputElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
+  const messagesRef = useRef<HTMLDivElement>(null);
+  const wasOpenRef = useRef(false);
 
   useEffect(() => {
-    if (!open || isMobile) return;
-    inputRef.current?.focus();
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setOpen(false);
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
+    if (isMobile) {
+      wasOpenRef.current = false;
+      return;
+    }
+
+    if (open) {
+      wasOpenRef.current = true;
+      inputRef.current?.focus();
+      const onKeyDown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") setOpen(false);
+      };
+      window.addEventListener("keydown", onKeyDown);
+      return () => window.removeEventListener("keydown", onKeyDown);
+    }
+
+    if (wasOpenRef.current) {
+      wasOpenRef.current = false;
+      fabRef.current?.focus();
+    }
   }, [open, isMobile]);
+
+  useEffect(() => {
+    if (!open || !messagesRef.current) return;
+    messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
+  }, [messages, open]);
 
   function send(text: string) {
     const trimmed = text.trim();
@@ -98,7 +118,7 @@ export function RagChat({ content }: { content: Portfolio }) {
       />
 
       {open && (
-        <section id="rag-chat-panel" className="rag-panel" role="dialog" aria-label="Portfolio assistant">
+        <section id="rag-chat-panel" className="rag-panel" role="dialog" aria-modal="true" aria-label="Portfolio assistant">
           <div className="rag-head">
             <div>
               <strong>Ask about {content.profile.firstName}</strong>
@@ -109,7 +129,14 @@ export function RagChat({ content }: { content: Portfolio }) {
             </button>
           </div>
 
-          <div className="rag-messages">
+          <div
+            ref={messagesRef}
+            className="rag-messages"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions"
+            aria-label="Conversation"
+          >
             {messages.map((m) => (
               <p key={m.id} className={`rag-msg ${m.role}`}>
                 {m.text}
@@ -152,11 +179,12 @@ export function RagChat({ content }: { content: Portfolio }) {
       )}
 
       <button
+        ref={fabRef}
         type="button"
         className="rag-fab"
         aria-label={open ? "Close portfolio assistant" : "Open portfolio assistant"}
         aria-expanded={open}
-        aria-controls="rag-chat-panel"
+        aria-controls={open ? "rag-chat-panel" : undefined}
         onClick={() => setOpen((v) => !v)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}

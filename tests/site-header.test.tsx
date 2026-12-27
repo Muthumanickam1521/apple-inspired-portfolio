@@ -260,7 +260,7 @@ describe("site header and footer", () => {
     const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
     expect(css).toContain(".nav-menu { position:absolute; top:100%; width:248px;");
     expect(css).toContain("backdrop-filter:blur(18px) saturate(140%)");
-    expect(css).toContain("nav a { display:inline-flex; align-items:center; height:100%; padding:0 18px; font-size:15px; opacity:1; color:var(--muted); font-weight:400; transition:none; }");
+    expect(css).toContain("nav a { display:inline-flex; align-items:center; height:100%; padding:0 18px; font-size:16px; opacity:1; color:var(--muted); font-weight:400; transition:none; }");
     expect(css).toContain(".project-link:hover,.writing-card:hover { background:#fff;");
     expect(css).not.toMatch(/\.writing-card:hover\s+\.tile-copy\s+h3/);
   });
