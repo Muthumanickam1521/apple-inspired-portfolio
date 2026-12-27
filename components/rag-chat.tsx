@@ -45,7 +45,7 @@ export function RagChat({ content }: { content: Portfolio }) {
     {
       id: 0,
       role: "assistant",
-      text: `Currently under building — full RAG assistant coming soon. In the meantime, ask me anything about ${content.profile.name}'s projects, ML stack, or experience.`,
+      text: `Ask about ${content.profile.firstName}'s projects, stack, or experience.`,
     },
   ]);
   const nextId = useRef(1);

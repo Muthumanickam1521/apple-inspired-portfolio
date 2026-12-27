@@ -53,6 +53,7 @@ describe("rag chatbot launcher", () => {
     const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
     expect(css).toMatch(/\.rag-backdrop\s*\{[^}]*position:fixed;\s*inset:0;[^}]*backdrop-filter:blur\(18px\)/);
     expect(css).toMatch(/\.rag-fab\s*\{[^}]*width:40px;\s*height:40px;\s*border-radius:999px;\s*border:2px solid var\(--ink\)/);
+    expect(css).toMatch(/\.rag-panel\s*\{[^}]*clamp\(320px,26vw,540px\)[^}]*height:60vh/);
     expect(css).not.toMatch(/\.rag-fab::before/);
   });
 });
