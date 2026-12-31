@@ -1,4 +1,12 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import type { NextConfig } from "next";
+import { parse } from "yaml";
+
+const portfolio = parse(
+  readFileSync(join(process.cwd(), "content", "portfolio.yml"), "utf8"),
+) as { profile?: { resume?: string } };
+const resumeDestination = portfolio.profile?.resume ?? "https://rx.cv/muthumanickam1521";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -18,6 +26,21 @@ const nextConfig: NextConfig = {
   compress: true,
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"] },
+  async redirects() {
+    if (!/^https?:\/\//.test(resumeDestination)) return [];
+    return [
+      {
+        source: "/resume",
+        destination: resumeDestination,
+        permanent: false,
+      },
+      {
+        source: "/resume.pdf",
+        destination: resumeDestination,
+        permanent: false,
+      },
+    ];
+  },
   async headers() {
     return [
       {
@@ -30,12 +53,6 @@ const nextConfig: NextConfig = {
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
           { key: "X-DNS-Prefetch-Control", value: "on" },
-        ],
-      },
-      {
-        source: "/resume.pdf",
-        headers: [
-          { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
         ],
       },
       {

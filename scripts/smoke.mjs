@@ -13,7 +13,8 @@ const blogSlugs = readdirSync(join(process.cwd(), "content", "blog"))
 const checks = [
   { path: "/", status: 200, contains: "<h1" },
   { path: "/blog", status: 200, contains: "<html" },
-  { path: "/resume.pdf", status: 200, type: "application/pdf" },
+  { path: "/resume", status: 307, location: portfolio.profile.resume, redirect: "manual" },
+  { path: "/resume.pdf", status: 307, location: portfolio.profile.resume, redirect: "manual" },
   { path: "/robots.txt", status: 200, contains: "Sitemap:" },
   { path: "/sitemap.xml", status: 200, contains: "<urlset" },
   { path: "/opengraph-image", status: 200, type: "image/png" },
@@ -34,10 +35,13 @@ const checks = [
 let failed = 0;
 for (const check of checks) {
   try {
-    const res = await fetch(base + check.path, { redirect: "follow", signal: AbortSignal.timeout(20_000) });
+    const res = await fetch(base + check.path, { redirect: check.redirect ?? "follow", signal: AbortSignal.timeout(20_000) });
     const body = check.contains ? await res.text() : "";
     const problems = [];
     if (res.status !== check.status) problems.push(`status ${res.status}, expected ${check.status}`);
+    if (check.location && res.headers.get("location") !== check.location) {
+      problems.push(`location ${res.headers.get("location")}, expected ${check.location}`);
+    }
     if (check.contains && !body.includes(check.contains)) problems.push(`body missing "${check.contains}"`);
     if (check.type && !(res.headers.get("content-type") ?? "").includes(check.type)) {
       problems.push(`content-type ${res.headers.get("content-type")}`);

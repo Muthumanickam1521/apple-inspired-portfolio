@@ -118,12 +118,18 @@ try {
     assert(immediateTheme === afterTheme, `Theme flashed or lost on reload (got ${immediateTheme}, expected ${afterTheme})`);
 
     const resumeHref = await page.locator(".nav-resume").getAttribute("href");
-    assert(resumeHref && resumeHref.endsWith(".pdf"), `Invalid resume href: ${resumeHref}`);
-    const resumeStatus = await page.evaluate(async (href: string) => {
-      const res = await fetch(href);
-      return { status: res.status, contentType: res.headers.get("content-type") ?? "" };
-    }, resumeHref);
-    assert(resumeStatus.status === 200 && resumeStatus.contentType.includes("pdf"), `Resume fetch failed: ${JSON.stringify(resumeStatus)}`);
+    assert(
+      resumeHref && resumeHref.startsWith("https://") && !/example\.com|placeholder|todo/i.test(resumeHref),
+      `Invalid resume href: ${resumeHref}`,
+    );
+    for (const redirectPath of ["/resume", "/resume.pdf"]) {
+      const res = await fetch(`${base}${redirectPath}`, { redirect: "manual" });
+      const location = res.headers.get("location");
+      assert(
+        res.status === 307 && location === resumeHref,
+        `Resume redirect ${redirectPath} failed: status=${res.status}, location=${location}, expected=${resumeHref}`,
+      );
+    }
 
     for (const label of ["GitHub", "LinkedIn", "Medium"]) {
       const href = await page.locator(`footer a:has-text("${label}")`).first().getAttribute("href");

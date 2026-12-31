@@ -47,7 +47,7 @@ function answerQuery(raw: string, content: Portfolio): string {
   }
 
   if (/(contact|email|resume|hire|role|location|available|availability)/.test(q)) {
-    return `${content.profile.availability} (${content.profile.location}). Reach out at ${content.profile.email}.`;
+    return `${content.profile.availability} (${content.profile.location}). Reach out at ${content.profile.email} or view the resume at ${content.profile.resume}.`;
   }
 
   return `${content.profile.name} — ${content.profile.role}. ${content.profile.intro} Ask about projects, tech stack, experience, education, or contact (${content.profile.email}).`;

@@ -34,8 +34,8 @@ profile:
       label: scientists using internal ML tools
   availability: Open to Data, ML & AI roles
   email: pearlrubymv@gmail.com
-  # Replace public/resume.pdf with your latest PDF exported from Google Drive.
-  resume: /resume.pdf
+  # Public Reactive Resume share link.
+  resume: https://rx.cv/muthumanickam1521
 
 navigation:
   - label: Work

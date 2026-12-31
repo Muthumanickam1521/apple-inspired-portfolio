@@ -12,7 +12,7 @@ Each project tile opens a case study at `/work/<slug>`. Write it in `content/wor
 
 ### Résumé
 
-The Résumé link in the header and footer opens `public/resume.pdf`. Replace the placeholder file with yours (or change `profile.resume`).
+The Résumé link in the header and footer points to `profile.resume` in `content/portfolio.yml` (`https://rx.cv/muthumanickam1521`, a public Reactive Resume share URL). Requests to `/resume` and `/resume.pdf` redirect (HTTP 307) to that URL.
 
 ### Link previews
 

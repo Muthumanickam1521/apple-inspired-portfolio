@@ -74,6 +74,8 @@ describe("homepage functionality", () => {
     expect(container.textContent).toContain(content.profile.intro);
     const mailLinks = container.querySelectorAll(`a[href="mailto:${content.profile.email}"]`);
     expect(mailLinks.length).toBeGreaterThanOrEqual(2);
+    const resumeLinks = container.querySelectorAll(`a[href="${content.profile.resume}"]`);
+    expect(resumeLinks.length).toBeGreaterThanOrEqual(2);
 
     // Every project tile links to its case study page and shows tech-stack tags
     for (const project of content.projects) {

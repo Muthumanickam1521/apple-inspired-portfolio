@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { getCaseStudies } from "@/lib/case-studies";
 import { getPortfolio } from "@/lib/portfolio";
+import nextConfig from "@/next.config";
 
 const content = getPortfolio();
 const studies = getCaseStudies();
@@ -29,8 +30,25 @@ describe("case studies", () => {
 });
 
 describe("résumé", () => {
-  it("links to a file that exists in public/", () => {
-    expect(content.profile.resume).toMatch(/^\/.+\.pdf$/);
-    expect(existsSync(join(process.cwd(), "public", content.profile.resume))).toBe(true);
+  it("points to the public Reactive Resume URL and configures /resume and /resume.pdf redirects", async () => {
+    expect(content.profile.resume).toBe("https://rx.cv/muthumanickam1521");
+    expect(() => new URL(content.profile.resume)).not.toThrow();
+    expect(new URL(content.profile.resume).protocol).toBe("https:");
+
+    const redirects = (await nextConfig.redirects?.()) ?? [];
+    expect(redirects).toEqual(
+      expect.arrayContaining([
+        {
+          source: "/resume",
+          destination: content.profile.resume,
+          permanent: false,
+        },
+        {
+          source: "/resume.pdf",
+          destination: content.profile.resume,
+          permanent: false,
+        },
+      ]),
+    );
   });
 });
