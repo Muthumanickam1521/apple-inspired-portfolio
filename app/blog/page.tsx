@@ -13,17 +13,24 @@ const blogTints = [
 
 const { writing } = getPortfolio();
 
-export const metadata: Metadata = { title: "Blog", description: writing.blogIntro, openGraph: { title: "Blog", description: writing.blogIntro } };
+export const metadata: Metadata = {
+  title: "Blog",
+  description: writing.blogIntro,
+  alternates: { canonical: "/blog" },
+  openGraph: { title: "Blog", description: writing.blogIntro, url: "/blog" },
+};
 
 export default function BlogIndex() {
   const content = getPortfolio();
 
   return (
-    <main>
+    <>
       <SiteHeader content={content} />
-      <section className="page-intro shell"><p className="kicker">Blog</p><h1>{content.writing.blogTitle}</h1><p>{content.writing.blogIntro}</p></section>
-      <section className="entry-list writing-grid shell">{getPosts().map((post, index) => { const palette = blogTints[index % blogTints.length]; return <PrefetchLink key={post.slug} href={`/blog/${post.slug}`} className="project-link writing-card entry-row"><div className={`tile-art${post.image ? " has-image" : ""}`} style={{ "--project-tint": palette.tint, "--project-ink": palette.ink, backgroundImage: post.image ? `url(${post.image})` : undefined } as CSSProperties}><span className="project-word">{post.title}</span></div><div className="tile-copy"><h2>{post.title}</h2></div></PrefetchLink>; })}</section>
+      <main id="main-content" tabIndex={-1}>
+        <section className="page-intro shell"><p className="kicker">Blog</p><h1>{content.writing.blogTitle}</h1><p>{content.writing.blogIntro}</p></section>
+        <section className="entry-list writing-grid shell">{getPosts().map((post, index) => { const palette = blogTints[index % blogTints.length]; return <PrefetchLink key={post.slug} href={`/blog/${post.slug}`} className="project-link writing-card entry-row"><div className={`tile-art${post.image ? " has-image" : ""}`} style={{ "--project-tint": palette.tint, "--project-ink": palette.ink, backgroundImage: post.image ? `url(${post.image})` : undefined } as CSSProperties}><span className="project-word" aria-hidden="true">{post.title}</span></div><div className="tile-copy"><h2>{post.title}</h2></div></PrefetchLink>; })}</section>
+      </main>
       <SiteFooter content={content} />
-    </main>
+    </>
   );
 }

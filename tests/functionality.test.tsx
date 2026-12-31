@@ -202,6 +202,25 @@ describe("responsive design, smoothness, and zoom accessibility", () => {
     expect(css).toContain("::-webkit-scrollbar-thumb");
     expect(css).toContain("scrollbar-color:var(--line) transparent");
   });
+
+  it("uses Ubuntu font, root canonical '/', noscript reveal fallback, skip-link styles, and design.accent hover", () => {
+    const layout = readFileSync(join(process.cwd(), "app", "layout.tsx"), "utf8");
+    expect(layout).toContain('import { Ubuntu } from "next/font/google"');
+    expect(layout).toContain('weight: ["300", "400", "500", "700"]');
+    expect(layout).toContain('variable: "--font-ubuntu"');
+    expect(layout).toContain("className={ubuntu.variable}");
+    expect(layout).toContain('alternates: { canonical: "/" }');
+    expect(layout).toContain("<noscript>");
+    expect(layout).toContain(".reveal{opacity:1!important;transform:none!important}");
+
+    const css = readFileSync(join(process.cwd(), "app", "globals.css"), "utf8");
+    expect(css).toContain("--font-ubuntu");
+    expect(css).toContain(".skip-link");
+    expect(css).toContain(".skip-link:focus,.skip-link:focus-visible");
+    expect(css).toContain("@media(max-width:980px)");
+    expect(css).toMatch(/\.primary:hover\s*\{[^}]*var\(--blue\)/);
+    expect(css).not.toContain("#0077ed");
+  });
 });
 
 describe("production routes: robots, sitemap, and 404", () => {

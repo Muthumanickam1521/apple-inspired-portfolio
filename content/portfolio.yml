@@ -11,27 +11,27 @@
 #   accent:       "#0071e3" (Apple) | "#1a73e8" (Google) | "#0f9d58" (Emerald)
 #   accentDark:   "#2997ff" (Apple) | "#8ab4f8" (Google) | "#34d399" (Emerald)
 design:
-  defaultTheme: light
+  defaultTheme: system
   fontPreset: inter
-  fontScale: default
+  fontScale: large
   density: comfortable
   radius: rounded
   accent: "#0071e3"
   accentDark: "#2997ff"
 
 profile:
-  firstName: Muthu
+  firstName: Muthumanickam
   name: Muthumanickam
   role: Data Scientist & ML Engineer
   location: Bangalore, Karnataka
-  intro: 3 years shipping production ML, AutoML, and LLM systems.
+  intro: Production ML, AutoML & LLM systems.
   stats:
     - value: "3 yrs"
-      label: Data, ML & AI engineering
+      label: ML & AI
     - value: "95%"
-      label: faster model building via AutoML
+      label: Faster AutoML
     - value: "30+"
-      label: scientists using internal ML tools
+      label: Scientists served
   availability: Open to Data, ML & AI roles
   email: pearlrubymv@gmail.com
   # Public Reactive Resume share link.
@@ -86,18 +86,18 @@ skills:
 about:
   eyebrow: About
   title: Simple systems. Rigorous math. Production impact.
-  body: I'm Muthumanickam, a Data, ML & AI Engineer in Bangalore with 3 years of experience turning complex datasets into reliable production models. With a B.Sc. in Physics (SRM) and an M.Sc. in Data Science (VIT Chennai), I build deep neural networks, AutoML platforms, and RAG applications—improving RMSE by 11%, F1 by 9%, and cutting model-building time by 95%+.
-  note: Open to Data, ML & AI roles · Bangalore & Remote.
+  body: Bangalore-based ML & AI Engineer with a Physics and Data Science background, building production AutoML, deep learning, and RAG systems.
+  note: Open to ML & AI roles · Bangalore / Remote
 
 experience:
   - company: Syngene International Limited
     role: Data Scientist
     period: Bangalore · Full-time
-    description: Built a parallelized ML pipeline generating 1,800+ features for 1M+ samples (cutting runtime from weeks to hours), developed an AutoML workflow used by 30+ scientists (95%+ faster model building), and shipped a client-facing graph matching model with 95%+ recall and 92%+ specificity.
+    description: Parallelized ML pipelines (1M+ samples), internal AutoML for 30+ scientists (95% faster), and a graph matching model (95% recall).
   - company: Syngene International Limited (Internship)
     role: Data Science Intern
     period: Bangalore · Internship
-    description: Curated 30K+ tabular samples into 5K+ reliable records, generated 10K+ features with multiprocessing (+30% training efficiency via variance, ANOVA, RFE, and correlation filtering), built 2 PyTorch/scikit-learn MLP models (94% AUC, 0.35 error), and deployed them via FastAPI on AWS EC2.
+    description: Curated tabular datasets, scaled feature generation (+30% efficiency), and deployed PyTorch MLP models (94% AUC) via FastAPI on AWS.
 
 education:
   - institution: Vellore Institute of Technology, Chennai
@@ -136,9 +136,9 @@ interests:
 
 writing:
   eyebrow: Writing
-  title: Exchanging knowledge for mutual growth—notes on ML, LLMs, and data science.
-  blogTitle: Notes on machine learning, LLMs, and data science.
-  blogIntro: Articles from my Medium blog and portfolio on RAG assistants, ensemble learning, neural networks, and end-to-end ML workflows.
+  title: Notes on ML & LLMs.
+  blogTitle: Notes on ML & LLMs.
+  blogIntro: Essays on RAG, ensembles, neural networks, and production ML.
 
 socials:
   - label: LinkedIn
@@ -151,4 +151,4 @@ socials:
     url: "https://pearlrubymv.carrd.co/"
 
 footer:
-  credit: Minimal design inspired by Apple & Google.
+  credit: Bangalore, India
